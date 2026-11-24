@@ -56,40 +56,75 @@
   if (!('IntersectionObserver' in window)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Top-level sections of the page body (not header / footer templates), plus the
-  // direct children of each section so grids and columns cascade in.
-  var roots = document.querySelectorAll('[data-elementor-type="wp-page"], [data-elementor-type="single-page"], [data-elementor-type="single-post"], [data-elementor-type="archive"]');
+  // Animate blocks no taller than the screen. A wrapper taller than that is never hidden as a
+  // whole (it could never be "in view" enough to reveal); we descend into its children instead,
+  // and leave it fully visible if no suitably sized children are found.
+  var MAX_H = Math.max(window.innerHeight, 600) * 1.2;
   var targets = [];
+  function collect(el, depth) {
+    var h = el.offsetHeight;
+    if (!h) return;
+    var pos = getComputedStyle(el).position;
+    if (pos === 'fixed' || pos === 'sticky') return;
+    if (h <= MAX_H) { targets.push(el); return; }
+    if (depth >= 5) return;
+    var kids = Array.prototype.filter.call(el.children, function (k) { return k.offsetHeight > 0 && !/^(SCRIPT|STYLE|LINK)$/.test(k.tagName); });
+    kids.forEach(function (k, i) {
+      var before = targets.length;
+      collect(k, depth + 1);
+      // gentle cascade for siblings revealed together
+      if (targets.length === before + 1 && kids.length <= 12) k.style.setProperty('--ob-delay', Math.min(i, 6) * 0.07 + 's');
+    });
+  }
+  var roots = document.querySelectorAll('[data-elementor-type="wp-page"], [data-elementor-type="single-page"], [data-elementor-type="single-post"], [data-elementor-type="archive"]');
   roots.forEach(function (root) {
     if (root.closest('header, footer, .elementor-location-header, .elementor-location-footer')) return;
     Array.prototype.forEach.call(root.children, function (section) {
-      if (!section.matches('.e-con, .elementor-section, .elementor-element')) return;
-      // Sections containing sticky/fixed children would lose their positioning context while
-      // transformed, so animate their children instead.
-      var inner = section.querySelector(':scope > .e-con-inner') || section;
-      var kids = Array.prototype.filter.call(inner.children, function (el) { return el.offsetHeight > 0; });
-      if (kids.length > 1 && kids.length <= 12) {
-        kids.forEach(function (el, i) { el.style.setProperty('--ob-delay', Math.min(i, 6) * 0.07 + 's'); targets.push(el); });
-      } else {
-        targets.push(section);
-      }
+      if (section.matches('.e-con, .elementor-section, .elementor-element')) collect(section, 0);
     });
   });
   if (!targets.length) return;
 
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('ob-in');
-      io.unobserve(e.target);
+  // Reveal by vertical position only: once a block's top has risen past the bottom of the
+  // screen it is shown, whether or not it is horizontally visible (sliders, marquees, tabs and
+  // clipped containers would otherwise never "intersect" and stay hidden).
+  var pending = targets.slice();
+  targets.forEach(function (el) { el.classList.add('ob-reveal'); });
+  var ticking = false;
+  function check() {
+    ticking = false;
+    var limit = window.innerHeight - 40;
+    pending = pending.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      // past the trigger line, or wholly on screen (covers small blocks at the very page end)
+      if (r.top < limit || r.bottom <= window.innerHeight) { el.classList.add('ob-in'); return false; }
+      return true;
     });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-
-  targets.forEach(function (el) {
-    if (getComputedStyle(el).position === 'fixed' || getComputedStyle(el).position === 'sticky') return;
-    el.classList.add('ob-reveal');
-    io.observe(el);
-  });
+    if (!pending.length) {
+      document.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('resize', onScroll);
+      clearInterval(timer);
+      if (ro) ro.disconnect();
+    }
+  }
+  // Late-loading embeds and images move content without any scroll event; re-check on layout
+  // changes and on a slow timer while anything is still waiting to appear.
+  var timer = setInterval(function () { onScroll(); }, 400);
+  var ro = window.ResizeObserver ? new ResizeObserver(function () { onScroll(); }) : null;
+  if (ro) {
+    ro.observe(document.documentElement);
+    roots.forEach(function (root) { ro.observe(root); });
+  }
+  window.addEventListener('load', onScroll);
+  document.addEventListener('DOMContentLoaded', onScroll);
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(check); } }
+  // Capture phase: some pages scroll <body> or an inner container rather than the window.
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onScroll);
+  requestAnimationFrame(check);
+  // Content revealed by tabs, accordions or route hashes appears without waiting for a scroll.
+  document.addEventListener('click', function () { setTimeout(onScroll, 50); }, true);
+  window.addEventListener('hashchange', onScroll);
   // Safety net: never leave anything hidden (e.g. when printing or jumping to an anchor).
   window.addEventListener('beforeprint', function () { targets.forEach(function (el) { el.classList.add('ob-in'); }); });
   setTimeout(function () {
