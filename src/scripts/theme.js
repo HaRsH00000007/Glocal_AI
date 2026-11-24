@@ -1,18 +1,18 @@
-// Ruby & Mint theme: legibility pass for muted-mint accent text that ends up on a warm neutral
-// surface. The same accent colour is used on burgundy and on light sections, so the build cannot
-// know which; here we look at the real background and deepen the mint where it is light.
+// Solar Flare theme: legibility pass for golden-yellow accent text that ends up on a cream
+// surface. The same accent colour is used on aubergine and on cream sections, so the build cannot
+// know which; here we look at the real background and deepen the gold to burnt amber where it is light.
 (function () {
-  var DEEP = '#2f6a55';
+  var DEEP = '#9a5507';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  // Mint accents are the only light colours where green clearly leads red; warm neutral text
-  // and rose tones never do, so they are never touched.
+  // Golden accents are bright with a very low blue channel; cream text keeps blue high, so it
+  // is never touched.
   function isGold(c) {
     var r = c[0], g = c[1], b = c[2];
-    return g > 150 && g - r > 25 && g >= b;
+    return r > 200 && g > 140 && r - b > 110 && g - b > 70;
   }
   function bgOf(el) {
     // Only trust a surface painted by the element itself or a close container. Sections often

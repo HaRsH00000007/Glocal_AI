@@ -1,47 +1,46 @@
 /*
- * Ruby & Mint theme layer: ruby red, burgundy surfaces, muted mint highlights, warm neutral
- * backgrounds and subtle rose accents. Loaded after every other stylesheet. Colours across the
- * site are remapped at build time (scripts/theme/recolor.mjs); this file adds the finishing
- * touches: smooth button animations, delicate hover transitions and understated section reveals.
- * Visual styling only: nothing here changes size, spacing, position, structure or content.
+ * Solar Flare theme layer: deep aubergine, molten amber, golden yellow and warm cream.
+ * Loaded after every other stylesheet. Colours across the site are remapped at build time
+ * (scripts/theme/recolor.mjs); this file adds selective gradient accents, soft ambient glows and
+ * fluid but restrained animations.
+ * Visual styling only: nothing here changes structure, content, spacing, size or behaviour.
  */
 :root {
-  --rm-neutral: #f7f4f0;
-  --rm-ruby: #bf2640;
-  --rm-ruby-deep: #9c1c33;
-  --rm-rose: #d99aa5;
-  --rm-rose-soft: #ecc9cf;
-  --rm-mint: #a5d1bf;
-  --rm-mint-deep: #2f6a55;
-  --rm-burgundy: #2a0f19;
-  --rm-on-ruby: #fbf6f2;
-  /* soft tonal finish over ruby surfaces: a lit top easing into a deeper base */
-  --rm-tone: linear-gradient(180deg, rgba(255, 220, 226, .18) 0%, rgba(255, 220, 226, 0) 55%, rgba(60, 8, 20, .16) 100%);
-  --rm-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 238, 242, .32) 50%, transparent 60%, transparent 100%);
-  --rm-shadow: 0 1px 2px rgba(42, 15, 25, .1), 0 10px 24px -14px rgba(42, 15, 25, .4);
-  --rm-shadow-soft: 0 1px 2px rgba(42, 15, 25, .08), 0 6px 14px -12px rgba(42, 15, 25, .3);
-  --rm-ease: cubic-bezier(.25, .7, .25, 1);
+  --sf-cream: #fbf6ec;
+  --sf-amber: #f58f1d;
+  --sf-amber-deep: #c96c0b;
+  --sf-gold: #f5c53d;
+  --sf-gold-deep: #9a5507;
+  --sf-aubergine: #1f1126;
+  --sf-plum: #4a2a55;
+  --sf-ink: #2a1233;
+  /* selective gradient accent: golden light rising out of molten amber */
+  --sf-flare: linear-gradient(120deg, rgba(255, 214, 92, .55) 0%, rgba(255, 196, 70, .18) 42%, rgba(245, 143, 29, 0) 70%);
+  --sf-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 244, 214, .42) 50%, transparent 60%, transparent 100%);
+  --sf-glow: 0 0 0 1px rgba(245, 197, 61, .35), 0 8px 28px -8px rgba(245, 143, 29, .55), 0 0 42px -12px rgba(245, 197, 61, .45);
+  --sf-glow-soft: 0 0 0 1px rgba(245, 197, 61, .22), 0 6px 20px -10px rgba(245, 143, 29, .4);
+  --sf-shadow-soft: 0 1px 2px rgba(31, 17, 38, .1), 0 8px 20px -14px rgba(31, 17, 38, .4);
+  --sf-ease: cubic-bezier(.22, .72, .22, 1);
 }
 
-::selection { background: var(--rm-ruby); color: var(--rm-on-ruby); }
+::selection { background: var(--sf-amber); color: var(--sf-ink); }
 
 /* Scrollbar */
-html { scrollbar-color: #c98d98 transparent; }
+html { scrollbar-color: #c98a3a transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d4a5ad; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--rm-ruby); background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--sf-gold), var(--sf-amber)); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 
-:focus-visible { outline-color: var(--rm-rose) !important; }
+:focus-visible { outline-color: var(--sf-amber) !important; }
 
-/* ---------------------------------------------------------------- links (delicate) */
-a { transition: color .3s var(--rm-ease), opacity .3s var(--rm-ease), background-size .45s var(--rm-ease); }
+/* ---------------------------------------------------------------- links */
+a { transition: color .3s var(--sf-ease), opacity .3s var(--sf-ease), background-size .45s var(--sf-ease); }
 
-/* A fine rose rule draws in under inline text links */
+/* An amber-to-gold rule draws in under inline text links */
 .elementor-widget-text-editor p a,
 .elementor-widget-theme-post-content p a,
 .elementor-widget-theme-post-content li a {
-  background-image: linear-gradient(90deg, var(--rm-ruby), var(--rm-rose));
+  background-image: linear-gradient(90deg, var(--sf-amber), var(--sf-gold));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -54,9 +53,9 @@ a { transition: color .3s var(--rm-ease), opacity .3s var(--rm-ease), background
 .mega-menu-link:hover,
 .elementor-icon-list-item a:hover,
 .elementor-location-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover,
-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--rm-mint) !important; }
+footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--sf-gold) !important; }
 
-/* ---------------------------------------------------------------- buttons (smooth animations) */
+/* ---------------------------------------------------------------- buttons */
 .elementor-button,
 .wp-element-button,
 .wp-block-button__link,
@@ -65,22 +64,23 @@ input[type="submit"],
 input[type="button"],
 a[class*="btn"], button[class*="btn"], a[class*="cta"], a.hcta, a.buttoncta {
   transition:
-    background-color .35s var(--rm-ease),
-    background-position .9s var(--rm-ease),
-    border-color .35s var(--rm-ease),
-    color .35s var(--rm-ease),
-    box-shadow .35s var(--rm-ease),
-    transform .35s var(--rm-ease) !important;
+    background-color .35s var(--sf-ease),
+    background-position .9s var(--sf-ease),
+    border-color .35s var(--sf-ease),
+    color .35s var(--sf-ease),
+    box-shadow .4s var(--sf-ease),
+    transform .35s var(--sf-ease) !important;
 }
 
-/* Tonal finish with a soft rose sheen that glides across on hover. Layered as background images
-   so no pseudo-element (several components already use them) is touched. */
+/* Selective gradient accent on primary buttons: golden light flaring out of molten amber, with a
+   warm sheen that glides across on hover. Layered as background images so no pseudo-element
+   (several components already use them) is touched. */
 .elementor-button,
 .hs-button,
 input[type="submit"],
 [class*="btn--primary"], [class*="btn--cta"], .btn-primary, .btn-p, .btn-g,
 .hw-cta__btn, .hwca-btn, .hwca-cta__btn, .hwpe-cta-btn, .exad-call-to-action-primary-btn, .buttoncta, .hcta, .gj-cta {
-  background-image: var(--rm-sheen), var(--rm-tone);
+  background-image: var(--sf-sheen), var(--sf-flare);
   background-repeat: no-repeat;
   background-size: 250% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -92,100 +92,103 @@ input[type="submit"]:hover,
 .hw-cta__btn:hover, .hwca-btn:hover, .hwca-cta__btn:hover, .hwpe-cta-btn:hover,
 .exad-call-to-action-primary-btn:hover, .buttoncta:hover, .hcta:hover, .gj-cta:hover {
   background-position: -60% 0, 0 0;
-  box-shadow: var(--rm-shadow) !important;
+  box-shadow: var(--sf-glow) !important;
   transform: translateY(-1px);
 }
 .elementor-button:active,
 .hs-button:active,
-input[type="submit"]:active { transform: translateY(0) scale(.985); box-shadow: var(--rm-shadow-soft) !important; }
+input[type="submit"]:active { transform: translateY(0); box-shadow: var(--sf-glow-soft) !important; }
 
-/* ghost / outline buttons take a rose edge */
+/* ghost / outline buttons warm to a gold edge with a faint glow */
 [class*="btn--ghost"]:hover, .btn-outline:hover, .btn-ghost:hover {
-  border-color: var(--rm-rose) !important;
-  box-shadow: var(--rm-shadow-soft) !important;
+  border-color: var(--sf-gold) !important;
+  box-shadow: var(--sf-glow-soft) !important;
 }
 
 /* header buttons (the nav resets box-shadow and background on every link with an id selector) */
 #hwnav a.hw-btn {
-  transition: gap .2s var(--rm-ease), transform .35s var(--rm-ease), box-shadow .35s var(--rm-ease),
-    border-color .35s var(--rm-ease), background-color .35s var(--rm-ease), background-position .9s var(--rm-ease) !important;
+  transition: gap .2s var(--sf-ease), transform .35s var(--sf-ease), box-shadow .4s var(--sf-ease),
+    border-color .35s var(--sf-ease), background-color .35s var(--sf-ease), background-position .9s var(--sf-ease) !important;
 }
 #hwnav a.hw-btn--cta {
-  background-image: var(--rm-sheen), var(--rm-tone) !important;
+  background-image: var(--sf-sheen), var(--sf-flare) !important;
   background-repeat: no-repeat !important;
   background-size: 250% 100%, 100% 100% !important;
   background-position: 160% 0, 0 0 !important;
 }
 #hwnav a.hw-btn--cta:hover, #hwnav a.hw-btn--cta:focus-visible {
   background-position: -60% 0, 0 0 !important;
-  box-shadow: var(--rm-shadow) !important;
+  box-shadow: var(--sf-glow) !important;
 }
 #hwnav a.hw-btn--ghost:hover, #hwnav a.hw-btn--ghost:focus-visible {
-  border-color: rgba(217, 154, 165, .75) !important;
+  border-color: rgba(245, 197, 61, .7) !important;
+  box-shadow: var(--sf-glow-soft) !important;
 }
 
 /* Arrow icons inside buttons glide forward on hover */
 .elementor-button .elementor-button-icon,
-.elementor-button svg { transition: transform .4s var(--rm-ease); }
+.elementor-button svg { transition: transform .4s var(--sf-ease); }
 .elementor-button:hover .elementor-button-icon,
 .elementor-button:hover .elementor-align-icon-right svg { transform: translateX(3px); }
 
-/* ---------------------------------------------------------------- cards & inputs (delicate) */
+/* ---------------------------------------------------------------- cards & inputs (ambient glow) */
 .e-con.e-child[class*="card"],
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body) {
-  transition: box-shadow .45s var(--rm-ease), border-color .45s var(--rm-ease);
+  transition: box-shadow .5s var(--sf-ease), border-color .5s var(--sf-ease);
 }
 .e-con.e-child[class*="card"]:hover,
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body):hover {
-  box-shadow: 0 0 0 1px rgba(217, 154, 165, .42), var(--rm-shadow-soft);
+  box-shadow: 0 0 0 1px rgba(245, 197, 61, .3), 0 14px 40px -18px rgba(245, 143, 29, .45);
 }
 
 input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
 select, textarea {
-  transition: border-color .3s var(--rm-ease), box-shadow .3s var(--rm-ease);
+  transition: border-color .3s var(--sf-ease), box-shadow .3s var(--sf-ease);
 }
 input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:focus {
-  border-color: var(--rm-rose) !important;
-  box-shadow: 0 0 0 3px rgba(217, 154, 165, .22) !important;
+  border-color: var(--sf-amber) !important;
+  box-shadow: 0 0 0 3px rgba(245, 143, 29, .18) !important;
 }
 
 /* ---------------------------------------------------------------- decorative media
- * The blue atmospheric hero video turns to a deep burgundy; the infinity artwork becomes a
- * muted mint. Photos, logos and screenshots are left untouched. */
+ * The blue atmospheric hero video turns to a deep aubergine dusk; the infinity artwork burns as
+ * a molten amber flare. Photos, logos and screenshots are left untouched. */
 .hwh-hero-mesh video,
 .e-background-video__media,
 .elementor-background-video-hosted {
-  filter: hue-rotate(135deg) saturate(.7) brightness(.45) contrast(1.08) !important;
+  filter: hue-rotate(78deg) saturate(.75) brightness(.45) contrast(1.08) !important;
 }
 .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
-  filter: hue-rotate(-62deg) saturate(.55) brightness(1.08) drop-shadow(0 22px 44px rgba(30, 8, 16, .45));
+  filter: grayscale(1) sepia(1) saturate(3.4) hue-rotate(-6deg) brightness(1.12) drop-shadow(0 0 28px rgba(245, 143, 29, .28));
 }
 
 /* ---------------------------------------------------------------- component touch-ups */
-/* Footer CTA tabs: the active label sits on the ruby glider */
-.hwf.hwf.hwf .hwf-tab.is-active { color: var(--rm-on-ruby); }
-/* Featured testimonial card: wine-to-burgundy tonal gradient with a fine rose edge */
+/* Footer CTA tabs: the active label sits on the amber glider */
+.hwf.hwf.hwf .hwf-tab.is-active { color: var(--sf-ink); }
+/* Featured testimonial card: plum into aubergine with a faint amber flare in the corner */
 .hwh.hwh.hwh .hwh-mcard--accent,
 .hwh.hwh.hwh .hwh-mcard--accent:hover {
-  background: linear-gradient(150deg, #7a1f33 0%, #4a1424 55%, #230b15 100%);
-  border-color: rgba(217, 154, 165, .32);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(245, 143, 29, .32) 0%, rgba(245, 143, 29, 0) 55%),
+    linear-gradient(150deg, #4a2a55 0%, #2e1836 60%, #1b0e21 100%);
+  border-color: rgba(245, 197, 61, .3);
 }
-.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--rm-shadow); }
+.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--sf-glow); }
 
-/* Header: a soft rose glint drifts slowly along the bottom edge */
+/* Header: a thin line of golden light drifts slowly along the bottom edge */
 #hwnav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(217, 154, 165, 0) 32%, rgba(236, 201, 207, .7) 50%, rgba(217, 154, 165, 0) 68%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 143, 29, 0) 30%, rgba(245, 197, 61, .85) 50%, rgba(245, 143, 29, 0) 70%, transparent 100%);
   background-size: 200% 100%;
-  animation: rm-glint 12s linear infinite;
+  animation: sf-glint 10s linear infinite;
 }
-@keyframes rm-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes sf-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
-/* ---------------------------------------------------------------- understated section reveals (theme.js) */
+/* ---------------------------------------------------------------- fluid, restrained reveals (theme.js) */
 .ob-reveal {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
-  transition: opacity .9s var(--rm-ease), transform .9s var(--rm-ease);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity .95s var(--sf-ease), transform .95s var(--sf-ease);
   transition-delay: var(--ob-delay, 0s);
 }
 .ob-reveal.ob-in { opacity: 1; transform: none; }
