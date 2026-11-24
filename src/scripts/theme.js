@@ -1,18 +1,18 @@
-// Editorial theme: legibility pass for silver accent text that ends up on a white surface.
-// The same accent colour is used on charcoal and on white sections, so the build cannot know
-// which; here we look at the real background and deepen silver to graphite where it is light.
+// Desert Luxe theme: legibility pass for burnt-sienna accent text that ends up on an ivory surface.
+// The same accent colour is used on espresso and on ivory sections, so the build cannot know
+// which; here we look at the real background and deepen the sienna where it is light.
 (function () {
-  var DEEP = '#565b62';
+  var DEEP = '#9a4524';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  // Silver accents carry a faint cool cast (blue channel clearly above red); neutral text greys
-  // do not, so they are never touched.
+  // Sienna accents are strongly warm (red well above green and blue); ivory and sandstone text
+  // are only gently warm, so they are never touched.
   function isGold(c) {
     var r = c[0], g = c[1], b = c[2];
-    return r > 140 && b - r >= 8 && b >= g && g >= r;
+    return r > 170 && r - b > 60 && r - g > 30;
   }
   function bgOf(el) {
     // Only trust a surface painted by the element itself or a close container. Sections often

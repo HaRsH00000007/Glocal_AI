@@ -1,15 +1,15 @@
-// Editorial monochrome theme: a build-time colour remap applied to everything in dist/.
+// Desert Luxe theme: a build-time colour remap applied to everything in dist/.
 //
 // The imported pages hard-code their palette in thousands of places (page CSS, inline styles,
 // CSS strings inside scripts), so instead of overriding selectors one by one we rewrite each
 // colour according to the role it plays where it is used:
 //
-//   background  light surfaces -> pure white, dark surfaces -> charcoal,
-//               bright accents -> metallic silver, deep accents -> graphite
-//   text        dark text -> charcoal / graphite, light text -> white / soft silver,
-//               bright accents -> silver, deep accents -> graphite
-//   border      fine grey hairlines, accents -> silver
-//   shadow      neutral shadows softened, coloured glows -> faint neutral shadow
+//   background  light surfaces -> warm ivory, dark surfaces -> espresso brown,
+//               pale tints -> sandstone, bright accents -> burnt sienna, deep accents -> muted clay
+//   text        dark text -> espresso, light text -> warm ivory,
+//               bright accents -> burnt sienna, deep accents -> clay, pale accents -> sandstone
+//   border      sandstone hairlines on light, warm-brown hairlines on dark, accents -> sienna
+//   shadow      softened and warmed toward espresso; coloured glows -> faint sienna warmth
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
@@ -17,13 +17,13 @@ import path from 'node:path';
 
 // Palette (HSL hue / saturation). Lightness is derived from each original colour.
 const P = {
-  charcoal: { h: 220, s: 0.05 },  // #1b1c1f family
-  graphite: { h: 220, s: 0.06 },  // #303236 family
-  paper: { h: 220, s: 0.03 },     // white / #f6f6f7 family
-  silver: { h: 214, s: 0.1 },     // metallic #b6bbc2, a faint cool cast
-  ink: { h: 220, s: 0.04 },       // text greys
+  espresso: { h: 24, s: 0.36 },   // #241a12 family
+  ivory: { h: 40, s: 0.58 },      // #fbf7ef family
+  sand: { h: 34, s: 0.38 },       // sandstone #e4d5bf
+  sienna: { h: 18, s: 0.55 },     // burnt sienna #bd5d36
+  clay: { h: 16, s: 0.24 },       // muted clay #7a5a4c
 };
-const INK = '#17181a';          // text placed on silver surfaces
+const INK = '#fbf4e8';          // text placed on burnt-sienna surfaces (warm ivory)
 const SKIP = /(^|[\\/])(theme\.css|theme\.js)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -70,12 +70,12 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 /**
- * Map one colour for a role. Returns { value, lime } where lime = a solid silver surface
+ * Map one colour for a role. Returns { value, lime } where lime = a solid burnt-sienna surface
  * (the flag keeps its historical name) whose text must switch to INK.
  *
- * Keeps the site's light/dark rhythm: light surfaces become pure white, dark surfaces become
- * charcoal / graphite, and text keeps the same contrast direction it had. Every hue collapses
- * into a near-neutral scale; only accents keep a faint cool cast so they read as metallic silver.
+ * Keeps the site's light/dark rhythm: light surfaces become warm ivory, dark surfaces become
+ * espresso, and text keeps the same contrast direction it had. Bright accents become burnt
+ * sienna, deep accents muted clay, pale tints sandstone.
  */
 export function mapColor(tok, role) {
   const p = parse(tok);
@@ -88,55 +88,58 @@ export function mapColor(tok, role) {
   const out = (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex);
   const accent = isAccent(hsl);
 
-  // Minimal shadows: neutral ones are softened, coloured glows become a faint neutral shadow.
+  // Soft shadows: neutral ones are softened and warmed toward espresso; coloured glows become a
+  // faint sienna warmth.
   if (role === 'shadow') {
-    if (accent) return { value: out(P.ink.h, 0.05, 0.08, p.a * 0.35, false), lime: false };
-    return { value: format([p.r, p.g, p.b], p.a * 0.6, false), lime: false };
+    if (accent) return { value: out(P.sienna.h, 0.45, 0.32, p.a * 0.35, false), lime: false };
+    return { value: out(P.espresso.h, 0.35, Math.min(l, 0.12), p.a * 0.7, false), lime: false };
   }
 
   // Translucent neutral overlays (white veils, black scrims, hairlines) keep working because the
-  // light/dark rhythm of each section is preserved. Tinted dark scrims (navy veils) are made
-  // neutral so they don't show as coloured bands.
+  // light/dark rhythm of each section is preserved. Tinted dark scrims (navy veils) are warmed
+  // to espresso so they don't show as cold bands.
   if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
     if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02)
-      return { value: out(P.charcoal.h, P.charcoal.s, 0.07 + l * 0.4), lime: false };
+      return { value: out(P.espresso.h, P.espresso.s, 0.07 + l * 0.38), lime: false };
     return { value: tok, lime: false };
   }
 
-  const charcoal = L => out(P.charcoal.h, P.charcoal.s, L);    // dark surfaces
-  const paper = L => out(P.paper.h, P.paper.s, L);             // light surfaces
-  const silver = (L, s = P.silver.s) => out(P.silver.h, s, L); // metallic accents
-  const graphite = L => out(P.graphite.h, P.graphite.s, L);    // deep accents
+  const espresso = L => out(P.espresso.h, P.espresso.s, L);             // dark surfaces
+  const ivory = L => out(P.ivory.h, P.ivory.s, L);                      // light surfaces
+  const sand = (L, s = P.sand.s) => out(P.sand.h, s, L);                // sandstone tints
+  const sienna = (L, s = P.sienna.s) => out(P.sienna.h, s, L);          // bright accents
+  const clay = L => out(P.clay.h, P.clay.s, L);                         // deep accents
 
   switch (role) {
     case 'grad': {
-      // Gradient stops: dark washes become charcoal, bright glows a faint silver haze.
+      // Refined tonal gradients: dark washes deepen into warm espresso, bright glows become a
+      // soft sienna-to-sandstone haze, pale stops sandstone.
       if (!accent) return mapColor(tok, 'bg');
-      if (l > 0.8) return { value: paper(0.955), lime: false };
-      if (l < 0.4) return { value: charcoal(0.06 + l * 0.32), lime: false };
-      const a = p.a >= 0.85 ? p.a : p.a * 0.22;
-      return { value: out(P.silver.h, 0.1, 0.8, a, false), lime: false };
+      if (l > 0.8) return { value: sand(0.88), lime: false };
+      if (l < 0.4) return { value: out(P.sienna.h, 0.38, 0.05 + l * 0.36), lime: false };
+      const a = p.a >= 0.85 ? p.a : p.a * 0.3;
+      return { value: out(24, 0.55, 0.58, a, false), lime: false };
     }
     case 'bg': {
-      if (accent && l > 0.8) return { value: paper(0.955), lime: false };
-      if (accent && l < 0.25) return { value: charcoal(0.07 + l * 0.4), lime: false };
-      if (accent && l < 0.42) return { value: graphite(0.2 + (l - 0.3) * 0.3), lime: false };
-      if (accent) return { value: silver(0.78 + (l - 0.5) * 0.1), lime: p.a >= 0.85 };
-      if (l >= 0.5) return { value: l > 0.995 ? format([1, 1, 1], p.a, p.hex) : paper(1 - (1 - l) * 0.55), lime: false };
-      return { value: charcoal(0.07 + l * 0.4), lime: false };
+      if (accent && l > 0.8) return { value: sand(0.88), lime: false };
+      if (accent && l < 0.25) return { value: espresso(0.07 + l * 0.38), lime: false };
+      if (accent && l < 0.42) return { value: clay(0.36 + (l - 0.3) * 0.3), lime: false };
+      if (accent) return { value: sienna(0.48 + (l - 0.5) * 0.1), lime: p.a >= 0.85 };
+      if (l >= 0.5) return { value: ivory(0.968 - (1 - l) * 0.5), lime: false };
+      return { value: espresso(0.07 + l * 0.38), lime: false };
     }
     case 'border': {
-      if (accent) return { value: silver(clamp(0.68 + (l - 0.45) * 0.2, 0.62, 0.8)), lime: false };
-      if (l >= 0.5) return { value: out(P.paper.h, 0.05, 0.885 + (l - 0.88) * 0.5), lime: false };
-      return { value: out(P.charcoal.h, 0.05, 0.18 + l * 0.4), lime: false };
+      if (accent) return { value: sienna(clamp(0.58 + (l - 0.45) * 0.25, 0.52, 0.72), 0.5), lime: false };
+      if (l >= 0.5) return { value: sand(0.86 + (l - 0.86) * 0.5, 0.3), lime: false };
+      return { value: out(P.espresso.h, 0.22, 0.18 + l * 0.4), lime: false };
     }
     default: { // text
-      if (accent && l > 0.8) return { value: silver(0.85, 0.12), lime: false };
-      if (accent && l < 0.4) return { value: graphite(0.26), lime: false };
-      if (accent) return { value: silver(0.72), lime: false };
-      if (l < 0.45) return { value: out(P.ink.h, 0.04, 0.1 + l * 0.55), lime: false };
-      if (l < 0.6) return { value: out(P.ink.h, 0.03, l), lime: false };
-      return { value: out(P.ink.h, 0.025, 0.62 + (l - 0.6) * 0.9), lime: false };
+      if (accent && l > 0.8) return { value: sand(0.82, 0.5), lime: false };
+      if (accent && l < 0.4) return { value: clay(0.38), lime: false };
+      if (accent) return { value: sienna(0.6, 0.62), lime: false };
+      if (l < 0.45) return { value: out(P.espresso.h, 0.3, 0.12 + l * 0.5), lime: false };
+      if (l < 0.6) return { value: out(P.espresso.h, 0.1, l), lime: false };
+      return { value: out(P.ivory.h, 0.32, 0.62 + (l - 0.6) * 0.85), lime: false };
     }
   }
 }
