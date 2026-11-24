@@ -1,15 +1,15 @@
-// Terracotta & Midnight theme: a build-time colour remap applied to everything in dist/.
+// Ruby & Mint theme: a build-time colour remap applied to everything in dist/.
 //
 // The imported pages hard-code their palette in thousands of places (page CSS, inline styles,
 // CSS strings inside scripts), so instead of overriding selectors one by one we rewrite each
 // colour according to the role it plays where it is used:
 //
-//   background  light surfaces -> creamy off-white, dark surfaces -> midnight navy,
-//               bright accents -> terracotta, deep accents and pale tints -> muted copper
-//   text        dark text -> navy ink, light text -> cream,
-//               bright accents -> burnt orange, deep / pale accents -> copper
-//   border      cream hairlines on light, navy hairlines on dark, accents -> copper
-//   shadow      softened and tinted midnight; coloured glows -> faint terracotta warmth
+//   background  light surfaces -> warm neutral, dark surfaces -> burgundy,
+//               solid accents (buttons) -> ruby red, deep accents -> wine, pale tints -> blush rose
+//   text        dark text -> burgundy ink, light text -> warm neutral,
+//               accent text -> muted mint, deep accent text -> ruby
+//   border      warm hairlines on light, burgundy hairlines on dark, accents -> soft rose
+//   shadow      softened and tinted burgundy; coloured glows -> faint ruby warmth
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
@@ -17,12 +17,13 @@ import path from 'node:path';
 
 // Palette (HSL hue / saturation). Lightness is derived from each original colour.
 const P = {
-  midnight: { h: 222, s: 0.46 },  // #0f1a2e family
-  cream: { h: 38, s: 0.5 },       // #faf5ec family
-  terracotta: { h: 17, s: 0.6 },  // burnt orange #cc5f33
-  copper: { h: 26, s: 0.4 },      // muted copper #a8754f
+  burgundy: { h: 345, s: 0.48 },  // #2a0f19 family
+  neutral: { h: 30, s: 0.24 },    // warm #f7f4f0 family
+  ruby: { h: 350, s: 0.66 },      // ruby red #bf2640
+  mint: { h: 155, s: 0.3 },       // muted mint #a5d1bf
+  rose: { h: 350, s: 0.42 },      // soft rose #d99aa5
 };
-const INK = '#fbf5ec';          // text placed on terracotta surfaces (cream)
+const INK = '#fbf6f2';          // text placed on ruby surfaces (warm neutral)
 const SKIP = /(^|[\\/])(theme\.css|theme\.js)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -69,12 +70,12 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 /**
- * Map one colour for a role. Returns { value, lime } where lime = a solid terracotta surface
+ * Map one colour for a role. Returns { value, lime } where lime = a solid ruby surface
  * (the flag keeps its historical name) whose text must switch to INK.
  *
- * Keeps the site's light/dark rhythm: light surfaces become creamy off-white, dark surfaces
- * become midnight navy, and text keeps the same contrast direction it had. Bright accents become
- * terracotta / burnt orange, deep accents and hairline accents muted copper.
+ * Keeps the site's light/dark rhythm: light surfaces become warm neutral, dark surfaces become
+ * burgundy, and text keeps the same contrast direction it had. Solid accents (buttons) become
+ * ruby, accent text muted mint, borders and pale tints soft rose, deep accents wine.
  */
 export function mapColor(tok, role) {
   const p = parse(tok);
@@ -87,56 +88,57 @@ export function mapColor(tok, role) {
   const out = (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex);
   const accent = isAccent(hsl);
 
-  // Soft shadows: neutral ones are softened and tinted midnight; coloured glows become a faint
-  // terracotta warmth.
+  // Soft shadows: neutral ones are softened and tinted burgundy; coloured glows become a faint
+  // ruby warmth.
   if (role === 'shadow') {
-    if (accent) return { value: out(P.terracotta.h, 0.5, 0.36, p.a * 0.35, false), lime: false };
-    return { value: out(P.midnight.h, 0.45, Math.min(l, 0.1), p.a * 0.7, false), lime: false };
+    if (accent) return { value: out(P.ruby.h, 0.5, 0.34, p.a * 0.32, false), lime: false };
+    return { value: out(P.burgundy.h, 0.4, Math.min(l, 0.1), p.a * 0.7, false), lime: false };
   }
 
   // Translucent neutral overlays (white veils, black scrims, hairlines) keep working because the
-  // light/dark rhythm of each section is preserved. Tinted dark scrims are pulled to midnight.
+  // light/dark rhythm of each section is preserved. Tinted dark scrims are pulled to burgundy.
   if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
     if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02)
-      return { value: out(P.midnight.h, P.midnight.s, 0.07 + l * 0.38), lime: false };
+      return { value: out(P.burgundy.h, P.burgundy.s, 0.07 + l * 0.36), lime: false };
     return { value: tok, lime: false };
   }
 
-  const midnight = L => out(P.midnight.h, P.midnight.s, L);                    // dark surfaces
-  const cream = L => out(P.cream.h, P.cream.s, L);                             // light surfaces
-  const terracotta = (L, s = P.terracotta.s) => out(P.terracotta.h, s, L);     // bright accents
-  const copper = (L, s = P.copper.s) => out(P.copper.h, s, L);                 // muted copper
+  const burgundy = L => out(P.burgundy.h, P.burgundy.s, L);              // dark surfaces
+  const neutral = L => out(P.neutral.h, P.neutral.s, L);                 // warm light surfaces
+  const ruby = (L, s = P.ruby.s) => out(P.ruby.h, s, L);                 // buttons / solid accents
+  const mint = (L, s = P.mint.s) => out(P.mint.h, s, L);                 // muted mint highlights
+  const rose = (L, s = P.rose.s) => out(P.rose.h, s, L);                 // subtle rose accents
 
   switch (role) {
     case 'grad': {
-      // Tonal gradients: dark washes deepen into midnight, bright glows become a soft
-      // copper-terracotta haze, pale stops a warm cream.
+      // Tonal gradients: dark washes deepen into burgundy, bright glows become a soft rose haze,
+      // pale stops a blush.
       if (!accent) return mapColor(tok, 'bg');
-      if (l > 0.8) return { value: copper(0.9, 0.42), lime: false };
-      if (l < 0.4) return { value: out(P.midnight.h, 0.5, 0.05 + l * 0.36), lime: false };
-      const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return { value: out(P.copper.h, 0.55, 0.56, a, false), lime: false };
+      if (l > 0.8) return { value: rose(0.93, 0.35), lime: false };
+      if (l < 0.4) return { value: out(P.burgundy.h, 0.5, 0.05 + l * 0.34), lime: false };
+      const a = p.a >= 0.85 ? p.a : p.a * 0.28;
+      return { value: out(P.rose.h, 0.5, 0.6, a, false), lime: false };
     }
     case 'bg': {
-      if (accent && l > 0.8) return { value: copper(0.9, 0.42), lime: false };
-      if (accent && l < 0.25) return { value: midnight(0.07 + l * 0.38), lime: false };
-      if (accent && l < 0.42) return { value: copper(0.36 + (l - 0.3) * 0.3, 0.38), lime: false };
-      if (accent) return { value: terracotta(0.5 + (l - 0.5) * 0.1), lime: p.a >= 0.85 };
-      if (l >= 0.5) return { value: cream(0.968 - (1 - l) * 0.5), lime: false };
-      return { value: midnight(0.07 + l * 0.38), lime: false };
+      if (accent && l > 0.8) return { value: rose(0.93, 0.35), lime: false };
+      if (accent && l < 0.25) return { value: burgundy(0.07 + l * 0.36), lime: false };
+      if (accent && l < 0.42) return { value: out(P.burgundy.h, 0.42, 0.28 + (l - 0.3) * 0.3), lime: false };
+      if (accent) return { value: ruby(0.45 + (l - 0.5) * 0.1), lime: p.a >= 0.85 };
+      if (l >= 0.5) return { value: neutral(0.965 - (1 - l) * 0.5), lime: false };
+      return { value: burgundy(0.07 + l * 0.36), lime: false };
     }
     case 'border': {
-      if (accent) return { value: copper(clamp(0.56 + (l - 0.45) * 0.25, 0.5, 0.7)), lime: false };
-      if (l >= 0.5) return { value: out(P.cream.h, 0.26, 0.86 + (l - 0.86) * 0.5), lime: false };
-      return { value: out(P.midnight.h, 0.3, 0.18 + l * 0.4), lime: false };
+      if (accent) return { value: rose(clamp(0.66 + (l - 0.45) * 0.2, 0.6, 0.78)), lime: false };
+      if (l >= 0.5) return { value: out(P.neutral.h, 0.18, 0.865 + (l - 0.865) * 0.5), lime: false };
+      return { value: out(P.burgundy.h, 0.25, 0.18 + l * 0.4), lime: false };
     }
     default: { // text
-      if (accent && l > 0.8) return { value: copper(0.82, 0.5), lime: false };
-      if (accent && l < 0.4) return { value: copper(0.38, 0.45), lime: false };
-      if (accent) return { value: terracotta(0.6, 0.72), lime: false };
-      if (l < 0.45) return { value: out(P.midnight.h, 0.38, 0.12 + l * 0.5), lime: false };
-      if (l < 0.6) return { value: out(P.midnight.h, 0.1, l), lime: false };
-      return { value: out(P.cream.h, 0.32, 0.62 + (l - 0.6) * 0.85), lime: false };
+      if (accent && l > 0.8) return { value: mint(0.84, 0.32), lime: false };
+      if (accent && l < 0.4) return { value: ruby(0.36, 0.55), lime: false };
+      if (accent) return { value: mint(0.72), lime: false };
+      if (l < 0.45) return { value: out(P.burgundy.h, 0.3, 0.12 + l * 0.5), lime: false };
+      if (l < 0.6) return { value: out(P.burgundy.h, 0.06, l), lime: false };
+      return { value: out(P.neutral.h, 0.25, 0.62 + (l - 0.6) * 0.85), lime: false };
     }
   }
 }

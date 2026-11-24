@@ -1,46 +1,47 @@
 /*
- * Terracotta & Midnight theme layer: warm burnt orange, deep navy, creamy off-white and muted
- * copper. Loaded after every other stylesheet. Colours across the site are remapped at build
- * time (scripts/theme/recolor.mjs); this file adds the finishing touches: tonal finishes on
- * accent surfaces, soft shadows, smooth hover transitions and elegant scroll reveals.
- * Visual styling only: nothing here changes size, spacing, position, layout or content.
+ * Ruby & Mint theme layer: ruby red, burgundy surfaces, muted mint highlights, warm neutral
+ * backgrounds and subtle rose accents. Loaded after every other stylesheet. Colours across the
+ * site are remapped at build time (scripts/theme/recolor.mjs); this file adds the finishing
+ * touches: smooth button animations, delicate hover transitions and understated section reveals.
+ * Visual styling only: nothing here changes size, spacing, position, structure or content.
  */
 :root {
-  --tm-cream: #faf5ec;
-  --tm-copper: #a8754f;
-  --tm-copper-light: #d2a47e;
-  --tm-terracotta: #cc5f33;
-  --tm-terracotta-deep: #a84a26;
-  --tm-midnight: #0f1a2e;
-  --tm-midnight-deep: #0a1220;
-  --tm-on-terracotta: #fbf5ec;
-  /* tonal finish laid over accent surfaces: a lit top fading to a deeper, copper-tinged base */
-  --tm-tone: linear-gradient(180deg, rgba(255, 224, 200, .2) 0%, rgba(255, 224, 200, 0) 55%, rgba(70, 30, 12, .16) 100%);
-  --tm-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 236, 218, .34) 50%, transparent 60%, transparent 100%);
-  --tm-shadow: 0 1px 2px rgba(10, 18, 32, .1), 0 12px 26px -14px rgba(10, 18, 32, .42);
-  --tm-shadow-soft: 0 1px 2px rgba(10, 18, 32, .08), 0 6px 16px -12px rgba(10, 18, 32, .32);
-  --tm-ease: cubic-bezier(.22, .68, .2, 1);
+  --rm-neutral: #f7f4f0;
+  --rm-ruby: #bf2640;
+  --rm-ruby-deep: #9c1c33;
+  --rm-rose: #d99aa5;
+  --rm-rose-soft: #ecc9cf;
+  --rm-mint: #a5d1bf;
+  --rm-mint-deep: #2f6a55;
+  --rm-burgundy: #2a0f19;
+  --rm-on-ruby: #fbf6f2;
+  /* soft tonal finish over ruby surfaces: a lit top easing into a deeper base */
+  --rm-tone: linear-gradient(180deg, rgba(255, 220, 226, .18) 0%, rgba(255, 220, 226, 0) 55%, rgba(60, 8, 20, .16) 100%);
+  --rm-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 238, 242, .32) 50%, transparent 60%, transparent 100%);
+  --rm-shadow: 0 1px 2px rgba(42, 15, 25, .1), 0 10px 24px -14px rgba(42, 15, 25, .4);
+  --rm-shadow-soft: 0 1px 2px rgba(42, 15, 25, .08), 0 6px 14px -12px rgba(42, 15, 25, .3);
+  --rm-ease: cubic-bezier(.25, .7, .25, 1);
 }
 
-::selection { background: var(--tm-terracotta); color: var(--tm-on-terracotta); }
+::selection { background: var(--rm-ruby); color: var(--rm-on-ruby); }
 
 /* Scrollbar */
-html { scrollbar-color: #a8754f transparent; }
+html { scrollbar-color: #c98d98 transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #b9906f; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--tm-terracotta); background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: #d4a5ad; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--rm-ruby); background-clip: padding-box; }
 
-:focus-visible { outline-color: var(--tm-terracotta) !important; }
+:focus-visible { outline-color: var(--rm-rose) !important; }
 
-/* ---------------------------------------------------------------- links */
-a { transition: color .3s var(--tm-ease), opacity .3s var(--tm-ease), background-size .45s var(--tm-ease); }
+/* ---------------------------------------------------------------- links (delicate) */
+a { transition: color .3s var(--rm-ease), opacity .3s var(--rm-ease), background-size .45s var(--rm-ease); }
 
-/* A fine terracotta-to-copper rule draws in under inline text links */
+/* A fine rose rule draws in under inline text links */
 .elementor-widget-text-editor p a,
 .elementor-widget-theme-post-content p a,
 .elementor-widget-theme-post-content li a {
-  background-image: linear-gradient(90deg, var(--tm-terracotta), var(--tm-copper-light));
+  background-image: linear-gradient(90deg, var(--rm-ruby), var(--rm-rose));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -53,9 +54,9 @@ a { transition: color .3s var(--tm-ease), opacity .3s var(--tm-ease), background
 .mega-menu-link:hover,
 .elementor-icon-list-item a:hover,
 .elementor-location-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover,
-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: #e08a5e !important; }
+footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--rm-mint) !important; }
 
-/* ---------------------------------------------------------------- buttons */
+/* ---------------------------------------------------------------- buttons (smooth animations) */
 .elementor-button,
 .wp-element-button,
 .wp-block-button__link,
@@ -64,22 +65,22 @@ input[type="submit"],
 input[type="button"],
 a[class*="btn"], button[class*="btn"], a[class*="cta"], a.hcta, a.buttoncta {
   transition:
-    background-color .35s var(--tm-ease),
-    background-position .9s var(--tm-ease),
-    border-color .35s var(--tm-ease),
-    color .35s var(--tm-ease),
-    box-shadow .35s var(--tm-ease),
-    transform .35s var(--tm-ease) !important;
+    background-color .35s var(--rm-ease),
+    background-position .9s var(--rm-ease),
+    border-color .35s var(--rm-ease),
+    color .35s var(--rm-ease),
+    box-shadow .35s var(--rm-ease),
+    transform .35s var(--rm-ease) !important;
 }
 
-/* Tonal finish with a warm sheen that crosses on hover. Layered as background images so no
-   pseudo-element (several components already use them) is touched. */
+/* Tonal finish with a soft rose sheen that glides across on hover. Layered as background images
+   so no pseudo-element (several components already use them) is touched. */
 .elementor-button,
 .hs-button,
 input[type="submit"],
 [class*="btn--primary"], [class*="btn--cta"], .btn-primary, .btn-p, .btn-g,
 .hw-cta__btn, .hwca-btn, .hwca-cta__btn, .hwpe-cta-btn, .exad-call-to-action-primary-btn, .buttoncta, .hcta, .gj-cta {
-  background-image: var(--tm-sheen), var(--tm-tone);
+  background-image: var(--rm-sheen), var(--rm-tone);
   background-repeat: no-repeat;
   background-size: 250% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -91,102 +92,100 @@ input[type="submit"]:hover,
 .hw-cta__btn:hover, .hwca-btn:hover, .hwca-cta__btn:hover, .hwpe-cta-btn:hover,
 .exad-call-to-action-primary-btn:hover, .buttoncta:hover, .hcta:hover, .gj-cta:hover {
   background-position: -60% 0, 0 0;
-  box-shadow: var(--tm-shadow) !important;
+  box-shadow: var(--rm-shadow) !important;
   transform: translateY(-1px);
 }
 .elementor-button:active,
 .hs-button:active,
-input[type="submit"]:active { transform: translateY(0); box-shadow: var(--tm-shadow-soft) !important; }
+input[type="submit"]:active { transform: translateY(0) scale(.985); box-shadow: var(--rm-shadow-soft) !important; }
 
-/* ghost / outline buttons take a copper edge */
+/* ghost / outline buttons take a rose edge */
 [class*="btn--ghost"]:hover, .btn-outline:hover, .btn-ghost:hover {
-  border-color: var(--tm-copper-light) !important;
-  box-shadow: var(--tm-shadow-soft) !important;
+  border-color: var(--rm-rose) !important;
+  box-shadow: var(--rm-shadow-soft) !important;
 }
 
 /* header buttons (the nav resets box-shadow and background on every link with an id selector) */
 #hwnav a.hw-btn {
-  transition: gap .2s var(--tm-ease), transform .35s var(--tm-ease), box-shadow .35s var(--tm-ease),
-    border-color .35s var(--tm-ease), background-color .35s var(--tm-ease), background-position .9s var(--tm-ease) !important;
+  transition: gap .2s var(--rm-ease), transform .35s var(--rm-ease), box-shadow .35s var(--rm-ease),
+    border-color .35s var(--rm-ease), background-color .35s var(--rm-ease), background-position .9s var(--rm-ease) !important;
 }
 #hwnav a.hw-btn--cta {
-  background-image: var(--tm-sheen), var(--tm-tone) !important;
+  background-image: var(--rm-sheen), var(--rm-tone) !important;
   background-repeat: no-repeat !important;
   background-size: 250% 100%, 100% 100% !important;
   background-position: 160% 0, 0 0 !important;
 }
 #hwnav a.hw-btn--cta:hover, #hwnav a.hw-btn--cta:focus-visible {
   background-position: -60% 0, 0 0 !important;
-  box-shadow: var(--tm-shadow) !important;
+  box-shadow: var(--rm-shadow) !important;
 }
 #hwnav a.hw-btn--ghost:hover, #hwnav a.hw-btn--ghost:focus-visible {
-  border-color: rgba(210, 164, 126, .75) !important;
+  border-color: rgba(217, 154, 165, .75) !important;
 }
 
 /* Arrow icons inside buttons glide forward on hover */
 .elementor-button .elementor-button-icon,
-.elementor-button svg { transition: transform .4s var(--tm-ease); }
+.elementor-button svg { transition: transform .4s var(--rm-ease); }
 .elementor-button:hover .elementor-button-icon,
 .elementor-button:hover .elementor-align-icon-right svg { transform: translateX(3px); }
 
-/* ---------------------------------------------------------------- cards & inputs */
+/* ---------------------------------------------------------------- cards & inputs (delicate) */
 .e-con.e-child[class*="card"],
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body) {
-  transition: box-shadow .45s var(--tm-ease), border-color .45s var(--tm-ease);
+  transition: box-shadow .45s var(--rm-ease), border-color .45s var(--rm-ease);
 }
 .e-con.e-child[class*="card"]:hover,
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body):hover {
-  box-shadow: 0 0 0 1px rgba(168, 117, 79, .45), var(--tm-shadow);
+  box-shadow: 0 0 0 1px rgba(217, 154, 165, .42), var(--rm-shadow-soft);
 }
 
 input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
 select, textarea {
-  transition: border-color .3s var(--tm-ease), box-shadow .3s var(--tm-ease);
+  transition: border-color .3s var(--rm-ease), box-shadow .3s var(--rm-ease);
 }
 input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:focus {
-  border-color: var(--tm-terracotta) !important;
-  box-shadow: 0 0 0 3px rgba(204, 95, 51, .16) !important;
+  border-color: var(--rm-rose) !important;
+  box-shadow: 0 0 0 3px rgba(217, 154, 165, .22) !important;
 }
 
 /* ---------------------------------------------------------------- decorative media
- * The atmospheric hero video settles into a deep midnight blue; the infinity artwork reads as
- * copper. Photos, logos and screenshots are left untouched. */
+ * The blue atmospheric hero video turns to a deep burgundy; the infinity artwork becomes a
+ * muted mint. Photos, logos and screenshots are left untouched. */
 .hwh-hero-mesh video,
 .e-background-video__media,
 .elementor-background-video-hosted {
-  filter: saturate(.55) brightness(.48) contrast(1.1) hue-rotate(8deg) !important;
+  filter: hue-rotate(135deg) saturate(.7) brightness(.45) contrast(1.08) !important;
 }
 .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
-  filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-16deg) brightness(1.05) drop-shadow(0 22px 44px rgba(8, 14, 26, .45));
+  filter: hue-rotate(-62deg) saturate(.55) brightness(1.08) drop-shadow(0 22px 44px rgba(30, 8, 16, .45));
 }
 
 /* ---------------------------------------------------------------- component touch-ups */
-/* Footer CTA tabs: the active label sits on the terracotta glider */
-.hwf.hwf.hwf .hwf-tab.is-active { color: var(--tm-on-terracotta); }
-/* Featured testimonial card: copper-to-midnight tonal gradient with a fine copper edge */
+/* Footer CTA tabs: the active label sits on the ruby glider */
+.hwf.hwf.hwf .hwf-tab.is-active { color: var(--rm-on-ruby); }
+/* Featured testimonial card: wine-to-burgundy tonal gradient with a fine rose edge */
 .hwh.hwh.hwh .hwh-mcard--accent,
 .hwh.hwh.hwh .hwh-mcard--accent:hover {
-  background: linear-gradient(150deg, #8a5636 0%, #3a2a2c 55%, #13203a 100%);
-  border-color: rgba(210, 164, 126, .35);
+  background: linear-gradient(150deg, #7a1f33 0%, #4a1424 55%, #230b15 100%);
+  border-color: rgba(217, 154, 165, .32);
 }
-.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--tm-shadow); }
+.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--rm-shadow); }
 
-/* Header: a soft copper glint drifts slowly along the bottom edge */
+/* Header: a soft rose glint drifts slowly along the bottom edge */
 #hwnav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(168, 117, 79, 0) 32%, rgba(210, 164, 126, .75) 50%, rgba(168, 117, 79, 0) 68%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 154, 165, 0) 32%, rgba(236, 201, 207, .7) 50%, rgba(217, 154, 165, 0) 68%, transparent 100%);
   background-size: 200% 100%;
-  animation: tm-glint 12s linear infinite;
+  animation: rm-glint 12s linear infinite;
 }
-@keyframes tm-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes rm-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
-/* ---------------------------------------------------------------- elegant scroll reveals (theme.js)
- * A soft rise with a faint settle in scale; transforms never affect layout. */
+/* ---------------------------------------------------------------- understated section reveals (theme.js) */
 .ob-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(.985);
-  transform-origin: 50% 100%;
-  transition: opacity 1.15s var(--tm-ease), transform 1.15s var(--tm-ease);
+  transform: translate3d(0, 12px, 0);
+  transition: opacity .9s var(--rm-ease), transform .9s var(--rm-ease);
   transition-delay: var(--ob-delay, 0s);
 }
 .ob-reveal.ob-in { opacity: 1; transform: none; }
