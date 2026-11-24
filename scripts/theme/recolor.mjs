@@ -1,20 +1,28 @@
-// Obsidian / acid-lime theme: a build-time colour remap applied to everything in dist/.
+// Emerald / champagne-gold theme: a build-time colour remap applied to everything in dist/.
 //
 // The imported pages hard-code their palette in thousands of places (page CSS, inline styles,
 // CSS strings inside scripts), so instead of overriding selectors one by one we rewrite each
 // colour according to the role it plays where it is used:
 //
-//   background  light surfaces -> deep charcoal, dark surfaces -> obsidian, solid accents -> lime
-//   text        dark text -> muted grey (darkest -> brightest), light text stays light, accents -> lime
-//   border      hairlines -> dark graphite, accents -> lime
-//   shadow      neutral shadows kept, coloured glows -> lime glow
+//   background  light surfaces -> soft ivory, dark surfaces -> forest green,
+//               bright accents -> champagne gold, deep accents -> emerald
+//   text        dark text -> deep green-charcoal, light text -> ivory,
+//               bright accents -> champagne, deep accents -> emerald
+//   border      ivory hairlines on light, green hairlines on dark, accents -> gold
+//   shadow      neutral shadows kept, coloured glows -> champagne glow
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const LIME_HUE = 74;            // #CCFF00-ish acid lime
-const INK = '#0b0c0d';          // text placed on lime surfaces
+// Palette (HSL hue / saturation). Lightness is derived from each original colour.
+const P = {
+  forest: { h: 156, s: 0.42 },    // #0f241b family
+  ivory: { h: 42, s: 0.5 },       // #faf6ee family
+  gold: { h: 40, s: 0.52 },       // champagne #d6bb85
+  emerald: { h: 158, s: 0.58 },   // #1b6b4c
+};
+const INK = '#0c2219';          // text placed on champagne surfaces
 const SKIP = /(^|[\\/])(theme\.css|theme\.js)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -60,7 +68,13 @@ function format([r, g, b], a, asHex) {
 const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   // errors keep their red
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
-/** Map one colour for a role. Returns { value, lime } where lime = solid lime surface. */
+/**
+ * Map one colour for a role. Returns { value, lime } where lime = a solid champagne-gold
+ * surface (the flag keeps its historical name) whose text must switch to INK.
+ *
+ * Unlike an inversion, this keeps the site's light/dark rhythm: light surfaces become ivory,
+ * dark surfaces become forest green, and text keeps the same contrast direction it had.
+ */
 export function mapColor(tok, role) {
   const p = parse(tok);
   if ([p.r, p.g, p.b, p.a].some(Number.isNaN)) return { value: tok, lime: false };
@@ -69,55 +83,62 @@ export function mapColor(tok, role) {
   if (p.a === 0) return { value: tok, lime: false };
   if (isRed(hsl)) return { value: tok, lime: false };
 
-  const neutral = (L, sat = 0.05, hue = 220) => format(hslToRgb(hue, sat, clamp(L, 0, 1)), p.a, p.hex);
-  const lime = (L, sat = 1) => format(hslToRgb(LIME_HUE, sat, clamp(L, 0, 1)), p.a, p.hex);
+  const out = (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex);
   const accent = isAccent(hsl);
 
-  // Translucent neutral overlays (white veils, hairlines, black scrims) already work on a dark
-  // canvas. Keep them, except dark hairlines, which would vanish and so become light ones.
-  if (!accent && p.a < 0.9 && (role === 'bg' || role === 'grad' || role === 'border' || role === 'shadow')) {
-    if (role === 'border' && l < 0.5) return { value: format([1, 1, 1], p.a, false), lime: false };
+  // Translucent neutral overlays (white veils, black scrims, hairlines) keep working because the
+  // light/dark rhythm of each section is preserved.
+  // Tinted dark scrims (navy veils) are re-tinted to forest so they don't show as blue bands.
+  if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
+    if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02)
+      return { value: out(P.forest.h, P.forest.s, 0.06 + l * 0.4), lime: false };
     return { value: tok, lime: false };
   }
 
+  const forest = L => out(P.forest.h, P.forest.s, L);          // dark surfaces
+  const ivory = L => out(P.ivory.h, P.ivory.s, L);             // light surfaces
+  const gold = (L, s = P.gold.s) => out(P.gold.h, s, L);       // champagne highlights
+  const emerald = L => out(P.emerald.h, P.emerald.s, L);       // deep jewel accent
+
   switch (role) {
     case 'grad': {
-      // Gradient stops: big atmospheric washes stay dark; bright glows become a soft lime haze.
+      // Gradient stops: dark washes become deep forest, bright glows a soft champagne haze.
       if (!accent) return mapColor(tok, 'bg');
-      if (l > 0.8) return { value: format(hslToRgb(LIME_HUE, 0.25, 0.115), p.a, p.hex), lime: false };
-      if (l < 0.4) return { value: format(hslToRgb(LIME_HUE, 0.14, 0.03 + l * 0.2), p.a, p.hex), lime: false };
-      const a = p.a >= 0.85 ? p.a : p.a * 0.35;
-      return { value: format(hslToRgb(LIME_HUE, 1, 0.5), a, false), lime: false };
+      if (l > 0.8) return { value: gold(0.92, 0.55), lime: false };
+      if (l < 0.4) return { value: out(P.emerald.h, 0.5, 0.05 + l * 0.38), lime: false };
+      const a = p.a >= 0.85 ? p.a : p.a * 0.3;
+      return { value: out(P.gold.h, 0.6, 0.62, a, false), lime: false };
     }
     case 'bg': {
-      if (accent && l > 0.8) return { value: format(hslToRgb(LIME_HUE, 0.25, 0.115), p.a, p.hex), lime: false };
-      if (accent && l < 0.25) return { value: format(hslToRgb(LIME_HUE, 0.3, 0.03 + l * 0.25), p.a, p.hex), lime: false };
-      if (accent) {
-        const solid = p.a >= 0.85;
-        return { value: lime(0.5 + (l - 0.5) * 0.15), lime: solid };
-      }
-      if (l >= 0.5) return { value: neutral(0.07 + (1 - l) * 0.12, 0.06), lime: false };
-      return { value: neutral(0.03 + l * 0.3, 0.07), lime: false };
+      if (accent && l > 0.8) return { value: gold(0.92, 0.55), lime: false };
+      if (accent && l < 0.25) return { value: forest(0.06 + l * 0.4), lime: false };
+      if (accent && l < 0.42) return { value: emerald(0.24 + (l - 0.3) * 0.4), lime: false };
+      if (accent) return { value: gold(0.66 + (l - 0.5) * 0.15), lime: p.a >= 0.85 };
+      if (l >= 0.5) return { value: ivory(0.965 - (1 - l) * 0.5), lime: false };
+      return { value: forest(0.06 + l * 0.4), lime: false };
     }
     case 'border': {
-      if (accent) return { value: lime(clamp(0.5 + (l - 0.45) * 0.4, 0.48, 0.7)), lime: false };
-      if (l >= 0.5) return { value: neutral(0.13 + (1 - l) * 0.15, 0.04), lime: false };
-      return { value: neutral(0.16 + l * 0.2, 0.04), lime: false };
+      if (accent) return { value: gold(clamp(0.6 + (l - 0.45) * 0.3, 0.55, 0.78)), lime: false };
+      if (l >= 0.5) return { value: out(P.ivory.h, 0.28, 0.86 + (l - 0.86) * 0.5), lime: false };
+      return { value: out(P.forest.h, 0.22, 0.17 + l * 0.4), lime: false };
     }
     case 'shadow': {
-      if (accent) return { value: lime(0.5), lime: false };
+      if (accent) return { value: gold(0.62), lime: false };
       return { value: tok, lime: false };
     }
     default: { // text
-      if (accent) return { value: lime(clamp(0.5 + (l - 0.45) * 0.4, 0.5, 0.72), l > 0.8 ? 0.75 : 1), lime: false };
-      if (l < 0.6) return { value: neutral(clamp(0.86 - l * 0.85, 0.52, 0.86), 0.03), lime: false };
-      return { value: neutral(0.55 + (l - 0.6) * 0.95, 0.03), lime: false };
+      if (accent && l > 0.8) return { value: gold(0.84, 0.6), lime: false };
+      if (accent && l < 0.4) return { value: emerald(0.27), lime: false };
+      if (accent) return { value: gold(0.62), lime: false };
+      if (l < 0.45) return { value: out(P.forest.h, 0.22, 0.12 + l * 0.6), lime: false };
+      if (l < 0.6) return { value: out(P.ivory.h, 0.08, l), lime: false };
+      return { value: out(P.ivory.h, 0.3, 0.6 + (l - 0.6) * 0.85), lime: false };
     }
   }
 }
 
 // ---------------------------------------------------------------- CSS rewriting
-const COLOR_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\(\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*(?:[,/]\s*[\d.]+%?\s*)?\)|\b(?:white|black)\b/gi;
+const COLOR_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\(\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*(?:[,/]\s*[\d.]+%?\s*)?\)|(?<![\w-])(?:white|black)(?![\w-])/gi;
 const COLORISH_PROP = /^(--|color|background|border|outline|fill|stroke|box-shadow|text-shadow|caret|accent|stop-color|column-rule|text-decoration|-webkit-text)/i;
 const VAR_RE = /var\(\s*(--[\w-]+)\s*((?:,(?:[^()]|\([^()]*\))*)?)\)/g;
 
@@ -175,9 +196,12 @@ export function createTheme() {
   function rewriteBody(body) {
     let lime = false;
     const textDecls = [];
+    // Gradient-filled headings (background-clip: text) paint letters, so their colours are text.
+    const clipText = /background-clip\s*:\s*text/i.test(body);
     let out = body.replace(DECL_RE, (all, lead, prop, sep, value) => {
       if (SKIP_PROPS.test(prop)) return all;
-      const role = roleOf(prop);
+      let role = roleOf(prop);
+      if (clipText && role === 'bg') role = 'text';
       let v = value;
       if (role === 'bg' || role === 'border') {
         const suffix = role === 'bg' ? '-bg' : '-bd';
