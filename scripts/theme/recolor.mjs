@@ -1,15 +1,15 @@
-// Emerald / champagne-gold theme: a build-time colour remap applied to everything in dist/.
+// Editorial monochrome theme: a build-time colour remap applied to everything in dist/.
 //
 // The imported pages hard-code their palette in thousands of places (page CSS, inline styles,
 // CSS strings inside scripts), so instead of overriding selectors one by one we rewrite each
 // colour according to the role it plays where it is used:
 //
-//   background  light surfaces -> soft ivory, dark surfaces -> forest green,
-//               bright accents -> champagne gold, deep accents -> emerald
-//   text        dark text -> deep green-charcoal, light text -> ivory,
-//               bright accents -> champagne, deep accents -> emerald
-//   border      ivory hairlines on light, green hairlines on dark, accents -> gold
-//   shadow      neutral shadows kept, coloured glows -> champagne glow
+//   background  light surfaces -> pure white, dark surfaces -> charcoal,
+//               bright accents -> metallic silver, deep accents -> graphite
+//   text        dark text -> charcoal / graphite, light text -> white / soft silver,
+//               bright accents -> silver, deep accents -> graphite
+//   border      fine grey hairlines, accents -> silver
+//   shadow      neutral shadows softened, coloured glows -> faint neutral shadow
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
@@ -17,12 +17,13 @@ import path from 'node:path';
 
 // Palette (HSL hue / saturation). Lightness is derived from each original colour.
 const P = {
-  forest: { h: 156, s: 0.42 },    // #0f241b family
-  ivory: { h: 42, s: 0.5 },       // #faf6ee family
-  gold: { h: 40, s: 0.52 },       // champagne #d6bb85
-  emerald: { h: 158, s: 0.58 },   // #1b6b4c
+  charcoal: { h: 220, s: 0.05 },  // #1b1c1f family
+  graphite: { h: 220, s: 0.06 },  // #303236 family
+  paper: { h: 220, s: 0.03 },     // white / #f6f6f7 family
+  silver: { h: 214, s: 0.1 },     // metallic #b6bbc2, a faint cool cast
+  ink: { h: 220, s: 0.04 },       // text greys
 };
-const INK = '#0c2219';          // text placed on champagne surfaces
+const INK = '#17181a';          // text placed on silver surfaces
 const SKIP = /(^|[\\/])(theme\.css|theme\.js)$/;
 
 // ---------------------------------------------------------------- colour maths
@@ -69,11 +70,12 @@ const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   //
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
 /**
- * Map one colour for a role. Returns { value, lime } where lime = a solid champagne-gold
- * surface (the flag keeps its historical name) whose text must switch to INK.
+ * Map one colour for a role. Returns { value, lime } where lime = a solid silver surface
+ * (the flag keeps its historical name) whose text must switch to INK.
  *
- * Unlike an inversion, this keeps the site's light/dark rhythm: light surfaces become ivory,
- * dark surfaces become forest green, and text keeps the same contrast direction it had.
+ * Keeps the site's light/dark rhythm: light surfaces become pure white, dark surfaces become
+ * charcoal / graphite, and text keeps the same contrast direction it had. Every hue collapses
+ * into a near-neutral scale; only accents keep a faint cool cast so they read as metallic silver.
  */
 export function mapColor(tok, role) {
   const p = parse(tok);
@@ -86,53 +88,55 @@ export function mapColor(tok, role) {
   const out = (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex);
   const accent = isAccent(hsl);
 
+  // Minimal shadows: neutral ones are softened, coloured glows become a faint neutral shadow.
+  if (role === 'shadow') {
+    if (accent) return { value: out(P.ink.h, 0.05, 0.08, p.a * 0.35, false), lime: false };
+    return { value: format([p.r, p.g, p.b], p.a * 0.6, false), lime: false };
+  }
+
   // Translucent neutral overlays (white veils, black scrims, hairlines) keep working because the
-  // light/dark rhythm of each section is preserved.
-  // Tinted dark scrims (navy veils) are re-tinted to forest so they don't show as blue bands.
+  // light/dark rhythm of each section is preserved. Tinted dark scrims (navy veils) are made
+  // neutral so they don't show as coloured bands.
   if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
     if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02)
-      return { value: out(P.forest.h, P.forest.s, 0.06 + l * 0.4), lime: false };
+      return { value: out(P.charcoal.h, P.charcoal.s, 0.07 + l * 0.4), lime: false };
     return { value: tok, lime: false };
   }
 
-  const forest = L => out(P.forest.h, P.forest.s, L);          // dark surfaces
-  const ivory = L => out(P.ivory.h, P.ivory.s, L);             // light surfaces
-  const gold = (L, s = P.gold.s) => out(P.gold.h, s, L);       // champagne highlights
-  const emerald = L => out(P.emerald.h, P.emerald.s, L);       // deep jewel accent
+  const charcoal = L => out(P.charcoal.h, P.charcoal.s, L);    // dark surfaces
+  const paper = L => out(P.paper.h, P.paper.s, L);             // light surfaces
+  const silver = (L, s = P.silver.s) => out(P.silver.h, s, L); // metallic accents
+  const graphite = L => out(P.graphite.h, P.graphite.s, L);    // deep accents
 
   switch (role) {
     case 'grad': {
-      // Gradient stops: dark washes become deep forest, bright glows a soft champagne haze.
+      // Gradient stops: dark washes become charcoal, bright glows a faint silver haze.
       if (!accent) return mapColor(tok, 'bg');
-      if (l > 0.8) return { value: gold(0.92, 0.55), lime: false };
-      if (l < 0.4) return { value: out(P.emerald.h, 0.5, 0.05 + l * 0.38), lime: false };
-      const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return { value: out(P.gold.h, 0.6, 0.62, a, false), lime: false };
+      if (l > 0.8) return { value: paper(0.955), lime: false };
+      if (l < 0.4) return { value: charcoal(0.06 + l * 0.32), lime: false };
+      const a = p.a >= 0.85 ? p.a : p.a * 0.22;
+      return { value: out(P.silver.h, 0.1, 0.8, a, false), lime: false };
     }
     case 'bg': {
-      if (accent && l > 0.8) return { value: gold(0.92, 0.55), lime: false };
-      if (accent && l < 0.25) return { value: forest(0.06 + l * 0.4), lime: false };
-      if (accent && l < 0.42) return { value: emerald(0.24 + (l - 0.3) * 0.4), lime: false };
-      if (accent) return { value: gold(0.66 + (l - 0.5) * 0.15), lime: p.a >= 0.85 };
-      if (l >= 0.5) return { value: ivory(0.965 - (1 - l) * 0.5), lime: false };
-      return { value: forest(0.06 + l * 0.4), lime: false };
+      if (accent && l > 0.8) return { value: paper(0.955), lime: false };
+      if (accent && l < 0.25) return { value: charcoal(0.07 + l * 0.4), lime: false };
+      if (accent && l < 0.42) return { value: graphite(0.2 + (l - 0.3) * 0.3), lime: false };
+      if (accent) return { value: silver(0.78 + (l - 0.5) * 0.1), lime: p.a >= 0.85 };
+      if (l >= 0.5) return { value: l > 0.995 ? format([1, 1, 1], p.a, p.hex) : paper(1 - (1 - l) * 0.55), lime: false };
+      return { value: charcoal(0.07 + l * 0.4), lime: false };
     }
     case 'border': {
-      if (accent) return { value: gold(clamp(0.6 + (l - 0.45) * 0.3, 0.55, 0.78)), lime: false };
-      if (l >= 0.5) return { value: out(P.ivory.h, 0.28, 0.86 + (l - 0.86) * 0.5), lime: false };
-      return { value: out(P.forest.h, 0.22, 0.17 + l * 0.4), lime: false };
-    }
-    case 'shadow': {
-      if (accent) return { value: gold(0.62), lime: false };
-      return { value: tok, lime: false };
+      if (accent) return { value: silver(clamp(0.68 + (l - 0.45) * 0.2, 0.62, 0.8)), lime: false };
+      if (l >= 0.5) return { value: out(P.paper.h, 0.05, 0.885 + (l - 0.88) * 0.5), lime: false };
+      return { value: out(P.charcoal.h, 0.05, 0.18 + l * 0.4), lime: false };
     }
     default: { // text
-      if (accent && l > 0.8) return { value: gold(0.84, 0.6), lime: false };
-      if (accent && l < 0.4) return { value: emerald(0.27), lime: false };
-      if (accent) return { value: gold(0.62), lime: false };
-      if (l < 0.45) return { value: out(P.forest.h, 0.22, 0.12 + l * 0.6), lime: false };
-      if (l < 0.6) return { value: out(P.ivory.h, 0.08, l), lime: false };
-      return { value: out(P.ivory.h, 0.3, 0.6 + (l - 0.6) * 0.85), lime: false };
+      if (accent && l > 0.8) return { value: silver(0.85, 0.12), lime: false };
+      if (accent && l < 0.4) return { value: graphite(0.26), lime: false };
+      if (accent) return { value: silver(0.72), lime: false };
+      if (l < 0.45) return { value: out(P.ink.h, 0.04, 0.1 + l * 0.55), lime: false };
+      if (l < 0.6) return { value: out(P.ink.h, 0.03, l), lime: false };
+      return { value: out(P.ink.h, 0.025, 0.62 + (l - 0.6) * 0.9), lime: false };
     }
   }
 }

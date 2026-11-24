@@ -1,15 +1,18 @@
-// Emerald / champagne theme: legibility pass for champagne text that ends up on an ivory surface.
-// The same accent colour is used on forest and on ivory sections, so the build cannot know which;
-// here we look at the real background and deepen the gold to antique gold where it is light.
+// Editorial theme: legibility pass for silver accent text that ends up on a white surface.
+// The same accent colour is used on charcoal and on white sections, so the build cannot know
+// which; here we look at the real background and deepen silver to graphite where it is light.
 (function () {
+  var DEEP = '#565b62';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  function isGold(c) { // warm, fairly light, clearly saturated
+  // Silver accents carry a faint cool cast (blue channel clearly above red); neutral text greys
+  // do not, so they are never touched.
+  function isGold(c) {
     var r = c[0], g = c[1], b = c[2];
-    return r > 150 && r >= g && g > b && r - b > 45 && r - b < 140 && g - b > 25;
+    return r > 140 && b - r >= 8 && b >= g && g >= r;
   }
   function bgOf(el) {
     // Only trust a surface painted by the element itself or a close container. Sections often
@@ -41,7 +44,7 @@
       var cs = getComputedStyle(el), c = rgb(cs.color);
       if (!c || !isGold(c) || cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)') continue;
       var bg = bgOf(el);
-      if (bg && lum(bg) > 0.6) { el.style.setProperty('color', '#8a6a2f', 'important'); el.dataset.lxGold = '1'; }
+      if (bg && lum(bg) > 0.6) { el.style.setProperty('color', DEEP, 'important'); el.dataset.lxGold = '1'; }
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fix(); });

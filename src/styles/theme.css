@@ -1,45 +1,44 @@
 /*
- * Emerald / champagne-gold theme layer. Loaded after every other stylesheet.
- * Colours across the site are remapped at build time (scripts/theme/recolor.mjs); this file adds
- * the finishing touches: shimmer, refined interactive transitions and fade-ins.
- * Nothing here changes size, spacing or position.
+ * Editorial monochrome theme layer: pure white, graphite, charcoal and metallic-silver accents.
+ * Loaded after every other stylesheet. Colours across the site are remapped at build time
+ * (scripts/theme/recolor.mjs); this file adds the finishing touches: a metallic finish on
+ * accent buttons, restrained shadows and quiet micro-interactions.
+ * Nothing here changes size, spacing, type hierarchy or position.
  */
 :root {
-  --lx-forest: #0f241b;
-  --lx-forest-deep: #0a1a13;
-  --lx-emerald: #1b6b4c;
-  --lx-ivory: #faf6ee;
-  --lx-ivory-text: #f3ecdc;
-  --lx-ink: #0c2219;
-  --lx-gold: #d6bb85;
-  --lx-gold-bright: #ecd9a8;
-  --lx-gold-deep: #b8955a;
-  --lx-glow: 0 0 0 1px rgba(214, 187, 133, .55), 0 8px 28px -8px rgba(214, 187, 133, .45);
-  --lx-glow-soft: 0 0 0 1px rgba(214, 187, 133, .35), 0 6px 22px -10px rgba(214, 187, 133, .35);
-  --lx-sheen: linear-gradient(115deg, transparent 0%, transparent 38%, rgba(255, 250, 235, .55) 50%, transparent 62%, transparent 100%);
-  --lx-ease: cubic-bezier(.22, .61, .36, 1);
+  --ed-white: #ffffff;
+  --ed-paper: #f6f6f7;
+  --ed-charcoal: #1b1c1f;
+  --ed-graphite: #303236;
+  --ed-ink: #17181a;
+  --ed-silver: #b6bbc2;
+  --ed-silver-light: #dde0e4;
+  --ed-silver-deep: #8c929a;
+  --ed-metal: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .08) 48%, rgba(0, 0, 0, .06) 100%);
+  --ed-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%, transparent 100%);
+  --ed-lift: 0 1px 2px rgba(17, 18, 20, .08), 0 6px 16px -10px rgba(17, 18, 20, .28);
+  --ed-ease: cubic-bezier(.2, .7, .2, 1);
 }
 
-
-::selection { background: var(--lx-gold); color: var(--lx-ink); }
+::selection { background: var(--ed-charcoal); color: var(--ed-white); }
 
 /* Scrollbar */
-html { scrollbar-color: #2c5442 var(--lx-forest-deep); }
+html { scrollbar-color: #9ba0a7 transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--lx-forest-deep); }
-::-webkit-scrollbar-thumb { background: #2c5442; border-radius: 10px; border: 2px solid var(--lx-forest-deep); }
-::-webkit-scrollbar-thumb:hover { background: var(--lx-gold-deep); }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #b9bdc3; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #7e848c; background-clip: padding-box; }
 
-:focus-visible { outline-color: var(--lx-gold) !important; }
+:focus-visible { outline-color: var(--ed-silver-deep) !important; }
 
 /* ---------------------------------------------------------------- links */
-a { transition: color .3s var(--lx-ease), opacity .3s var(--lx-ease), background-size .45s var(--lx-ease); }
+a { transition: color .25s var(--ed-ease), opacity .25s var(--ed-ease), background-size .4s var(--ed-ease); }
 
-/* Champagne underline that draws in under inline text links */
+/* A fine rule draws in under inline text links, in the link's own colour */
 .elementor-widget-text-editor p a,
 .elementor-widget-theme-post-content p a,
 .elementor-widget-theme-post-content li a {
-  background-image: linear-gradient(90deg, var(--lx-gold-deep), var(--lx-gold-bright), var(--lx-gold-deep));
+  background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -52,7 +51,7 @@ a { transition: color .3s var(--lx-ease), opacity .3s var(--lx-ease), background
 .mega-menu-link:hover,
 .elementor-icon-list-item a:hover,
 .elementor-location-footer a:hover,
-footer a:hover { color: var(--lx-gold) !important; }
+footer a:hover { opacity: .72; }
 
 /* ---------------------------------------------------------------- buttons */
 .elementor-button,
@@ -63,26 +62,25 @@ input[type="submit"],
 input[type="button"],
 a[class*="btn"], button[class*="btn"], a[class*="cta"], a.hcta, a.buttoncta {
   transition:
-    background-color .4s var(--lx-ease),
-    background-position .9s var(--lx-ease),
-    border-color .4s var(--lx-ease),
-    color .4s var(--lx-ease),
-    box-shadow .4s var(--lx-ease),
-    transform .4s var(--lx-ease),
-    filter .4s var(--lx-ease) !important;
+    background-color .3s var(--ed-ease),
+    background-position .8s var(--ed-ease),
+    border-color .3s var(--ed-ease),
+    color .3s var(--ed-ease),
+    box-shadow .3s var(--ed-ease),
+    transform .3s var(--ed-ease) !important;
 }
 
-/* Shimmer: a soft light sweep crosses solid buttons on hover. Layered as a background image so
-   no pseudo-element (several components already use ::before/::after) is touched. */
+/* Metallic finish: a soft top highlight with a light sheen that crosses on hover. Layered as
+   background images so no pseudo-element (several components already use them) is touched. */
 .elementor-button,
 .hs-button,
 input[type="submit"],
 [class*="btn--primary"], [class*="btn--cta"], .btn-primary, .btn-p, .btn-g,
 .hw-cta__btn, .hwca-btn, .hwca-cta__btn, .hwpe-cta-btn, .exad-call-to-action-primary-btn, .buttoncta, .hcta, .gj-cta {
-  background-image: var(--lx-sheen);
+  background-image: var(--ed-sheen), var(--ed-metal);
   background-repeat: no-repeat;
-  background-size: 250% 100%;
-  background-position: 160% 0;
+  background-size: 250% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
 }
 .elementor-button:hover,
 .hs-button:hover,
@@ -90,104 +88,100 @@ input[type="submit"]:hover,
 [class*="btn--primary"]:hover, [class*="btn--cta"]:hover, .btn-primary:hover, .btn-p:hover, .btn-g:hover,
 .hw-cta__btn:hover, .hwca-btn:hover, .hwca-cta__btn:hover, .hwpe-cta-btn:hover,
 .exad-call-to-action-primary-btn:hover, .buttoncta:hover, .hcta:hover, .gj-cta:hover {
-  background-position: -60% 0;
-  box-shadow: var(--lx-glow) !important;
+  background-position: -60% 0, 0 0;
+  box-shadow: var(--ed-lift) !important;
   transform: translateY(-1px);
 }
-
 .elementor-button:active,
 .hs-button:active,
-input[type="submit"]:active { transform: translateY(0) scale(.985); box-shadow: var(--lx-glow-soft) !important; }
+input[type="submit"]:active { transform: translateY(0); box-shadow: none !important; }
 
-/* ghost / outline buttons gain a champagne edge */
+/* ghost / outline buttons: the edge firms up to graphite-silver */
 [class*="btn--ghost"]:hover, .btn-outline:hover, .btn-ghost:hover {
-  border-color: var(--lx-gold) !important;
-  color: var(--lx-gold) !important;
-  box-shadow: var(--lx-glow-soft) !important;
+  border-color: var(--ed-silver-deep) !important;
 }
 
 /* header buttons (the nav resets box-shadow and background on every link with an id selector) */
 #hwnav a.hw-btn {
-  transition: gap .2s var(--lx-ease), transform .35s var(--lx-ease), box-shadow .4s var(--lx-ease),
-    border-color .4s var(--lx-ease), background-color .4s var(--lx-ease), background-position .9s var(--lx-ease) !important;
+  transition: gap .2s var(--ed-ease), transform .3s var(--ed-ease), box-shadow .3s var(--ed-ease),
+    border-color .3s var(--ed-ease), background-color .3s var(--ed-ease), background-position .8s var(--ed-ease) !important;
 }
 #hwnav a.hw-btn--cta {
-  background-image: var(--lx-sheen) !important;
+  background-image: var(--ed-sheen), var(--ed-metal) !important;
   background-repeat: no-repeat !important;
-  background-size: 250% 100% !important;
-  background-position: 160% 0 !important;
+  background-size: 250% 100%, 100% 100% !important;
+  background-position: 160% 0, 0 0 !important;
 }
 #hwnav a.hw-btn--cta:hover, #hwnav a.hw-btn--cta:focus-visible {
-  background-position: -60% 0 !important;
-  box-shadow: var(--lx-glow) !important;
+  background-position: -60% 0, 0 0 !important;
+  box-shadow: var(--ed-lift) !important;
 }
 #hwnav a.hw-btn--ghost:hover, #hwnav a.hw-btn--ghost:focus-visible {
-  border-color: rgba(214, 187, 133, .7) !important;
-  box-shadow: var(--lx-glow-soft) !important;
+  border-color: rgba(182, 187, 194, .7) !important;
 }
 
 /* Arrow icons inside buttons glide forward on hover */
 .elementor-button .elementor-button-icon,
-.elementor-button svg { transition: transform .4s var(--lx-ease); }
+.elementor-button svg { transition: transform .35s var(--ed-ease); }
 .elementor-button:hover .elementor-button-icon,
 .elementor-button:hover .elementor-align-icon-right svg { transform: translateX(3px); }
 
 /* ---------------------------------------------------------------- cards & inputs */
 .e-con.e-child[class*="card"],
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body) {
-  transition: box-shadow .45s var(--lx-ease), border-color .45s var(--lx-ease);
+  transition: box-shadow .35s var(--ed-ease), border-color .35s var(--ed-ease);
 }
 .e-con.e-child[class*="card"]:hover,
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body):hover {
-  box-shadow: 0 0 0 1px rgba(214, 187, 133, .32), 0 18px 44px -20px rgba(214, 187, 133, .35);
+  box-shadow: 0 0 0 1px rgba(140, 146, 154, .35), var(--ed-lift);
 }
 
 input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
 select, textarea {
-  transition: border-color .3s var(--lx-ease), box-shadow .3s var(--lx-ease);
+  transition: border-color .25s var(--ed-ease), box-shadow .25s var(--ed-ease);
 }
 input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:focus {
-  border-color: var(--lx-gold) !important;
-  box-shadow: 0 0 0 3px rgba(214, 187, 133, .18) !important;
+  border-color: var(--ed-silver-deep) !important;
+  box-shadow: 0 0 0 3px rgba(140, 146, 154, .18) !important;
 }
 
 /* ---------------------------------------------------------------- decorative media
- * Blue atmospheric video and artwork are shifted into the emerald / champagne range.
- * Photos, logos and screenshots are left untouched. */
+ * Coloured atmospheric video and artwork become monochrome; the infinity artwork reads as
+ * brushed silver. Photos, logos and screenshots are left untouched. */
 .hwh-hero-mesh video,
 .e-background-video__media,
 .elementor-background-video-hosted {
-  filter: hue-rotate(300deg) saturate(.75) brightness(.62) contrast(1.08) !important;
+  filter: grayscale(1) brightness(.5) contrast(1.12) !important;
 }
 .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
-  filter: hue-rotate(180deg) saturate(.55) brightness(1.05) drop-shadow(0 26px 50px rgba(0, 0, 0, .45));
+  filter: grayscale(1) brightness(1.3) contrast(1.05) drop-shadow(0 20px 40px rgba(0, 0, 0, .3));
 }
 
 /* ---------------------------------------------------------------- component touch-ups */
-/* Footer CTA tabs: the active label sits on the champagne glider */
-.hwf.hwf.hwf .hwf-tab.is-active { color: var(--lx-ink); }
-/* Featured testimonial card: deep emerald with a champagne edge */
+/* Footer CTA tabs: the active label sits on the silver glider */
+.hwf.hwf.hwf .hwf-tab.is-active { color: var(--ed-ink); }
+/* Featured testimonial card: graphite with a fine silver edge */
 .hwh.hwh.hwh .hwh-mcard--accent,
 .hwh.hwh.hwh .hwh-mcard--accent:hover {
-  background: linear-gradient(150deg, #1f6b4d 0%, #154a36 55%, #0d2b1f 100%);
-  border-color: rgba(214, 187, 133, .4);
+  background: linear-gradient(150deg, #3a3d42 0%, #2a2c30 55%, #1d1e21 100%);
+  border-color: rgba(182, 187, 194, .35);
 }
-.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--lx-glow); }
+.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--ed-lift); }
 
-/* Header: a hairline of champagne light that drifts slowly along the bottom edge */
+/* Header: a fine silver glint travels slowly along the bottom edge */
 #hwnav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(214, 187, 133, 0) 30%, rgba(236, 217, 168, .8) 50%, rgba(214, 187, 133, 0) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(182, 187, 194, 0) 32%, rgba(221, 224, 228, .75) 50%, rgba(182, 187, 194, 0) 68%, transparent 100%);
   background-size: 200% 100%;
-  animation: lx-hairline 9s linear infinite;
+  animation: ed-glint 11s linear infinite;
 }
-@keyframes lx-hairline { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes ed-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
 /* ---------------------------------------------------------------- fade-ins (driven by theme.js) */
 .ob-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition: opacity 1s var(--lx-ease), transform 1s var(--lx-ease);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity .9s var(--ed-ease), transform .9s var(--ed-ease);
   transition-delay: var(--ob-delay, 0s);
 }
 .ob-reveal.ob-in { opacity: 1; transform: none; }
