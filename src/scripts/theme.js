@@ -1,18 +1,18 @@
-// Solar Flare theme: legibility pass for golden-yellow accent text that ends up on a cream
-// surface. The same accent colour is used on aubergine and on cream sections, so the build cannot
-// know which; here we look at the real background and deepen the gold to burnt amber where it is light.
+// Terracotta & Midnight theme: legibility pass for burnt-orange accent text that ends up on a
+// cream surface. The same accent colour is used on midnight and on cream sections, so the build
+// cannot know which; here we look at the real background and deepen the terracotta where it is light.
 (function () {
-  var DEEP = '#9a5507';
+  var DEEP = '#a84a26';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  // Golden accents are bright with a very low blue channel; cream text keeps blue high, so it
-  // is never touched.
+  // Terracotta accents are strongly warm (red well above green and blue); cream and copper-pale
+  // text are only gently warm, so they are never touched.
   function isGold(c) {
     var r = c[0], g = c[1], b = c[2];
-    return r > 200 && g > 140 && r - b > 110 && g - b > 70;
+    return r > 170 && r - b > 70 && r - g > 40;
   }
   function bgOf(el) {
     // Only trust a surface painted by the element itself or a close container. Sections often
