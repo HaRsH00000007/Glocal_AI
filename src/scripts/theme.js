@@ -1,18 +1,18 @@
-// Terracotta & Midnight theme: legibility pass for burnt-orange accent text that ends up on a
-// cream surface. The same accent colour is used on midnight and on cream sections, so the build
-// cannot know which; here we look at the real background and deepen the terracotta where it is light.
+// Arctic Glacier theme: legibility pass for icy-cyan accent text that ends up on a frosted-white
+// surface. The same accent colour is used on cobalt and on light sections, so the build cannot
+// know which; here we look at the real background and deepen the cyan to cobalt where it is light.
 (function () {
-  var DEEP = '#a84a26';
+  var DEEP = '#1f4bbf';
   function rgb(s) { var m = s && s.match(/[\d.]+/g); return m ? m.map(Number) : null; }
   function lum(c) {
     var a = [c[0], c[1], c[2]].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
   }
-  // Terracotta accents are strongly warm (red well above green and blue); cream and copper-pale
-  // text are only gently warm, so they are never touched.
+  // Icy-cyan accents have a low red channel against bright green and blue; frosted and silver
+  // text keep red close to blue, so they are never touched.
   function isGold(c) {
     var r = c[0], g = c[1], b = c[2];
-    return r > 170 && r - b > 70 && r - g > 40;
+    return b > 200 && g > 170 && r < 170 && b - r > 90;
   }
   function bgOf(el) {
     // Only trust a surface painted by the element itself or a close container. Sections often

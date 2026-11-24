@@ -1,46 +1,44 @@
 /*
- * Terracotta & Midnight theme layer: warm burnt orange, deep navy, creamy off-white and muted
- * copper. Loaded after every other stylesheet. Colours across the site are remapped at build
- * time (scripts/theme/recolor.mjs); this file adds the finishing touches: tonal finishes on
- * accent surfaces, soft shadows, smooth hover transitions and elegant scroll reveals.
- * Visual styling only: nothing here changes size, spacing, position, layout or content.
+ * Arctic Glacier theme layer: icy cyan, frosted white, pale silver and deep cobalt.
+ * Loaded after every other stylesheet. Colours across the site are remapped at build time
+ * (scripts/theme/recolor.mjs); this file adds soft glass-like surfaces, subtle gradients and
+ * gentle floating animations.
+ * Visual styling only: nothing here changes structure, content, spacing, size or components.
  */
 :root {
-  --tm-cream: #faf5ec;
-  --tm-copper: #a8754f;
-  --tm-copper-light: #d2a47e;
-  --tm-terracotta: #cc5f33;
-  --tm-terracotta-deep: #a84a26;
-  --tm-midnight: #0f1a2e;
-  --tm-midnight-deep: #0a1220;
-  --tm-on-terracotta: #fbf5ec;
-  /* tonal finish laid over accent surfaces: a lit top fading to a deeper, copper-tinged base */
-  --tm-tone: linear-gradient(180deg, rgba(255, 224, 200, .2) 0%, rgba(255, 224, 200, 0) 55%, rgba(70, 30, 12, .16) 100%);
-  --tm-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 236, 218, .34) 50%, transparent 60%, transparent 100%);
-  --tm-shadow: 0 1px 2px rgba(10, 18, 32, .1), 0 12px 26px -14px rgba(10, 18, 32, .42);
-  --tm-shadow-soft: 0 1px 2px rgba(10, 18, 32, .08), 0 6px 16px -12px rgba(10, 18, 32, .32);
-  --tm-ease: cubic-bezier(.22, .68, .2, 1);
+  --ag-frost: #f3f8fb;
+  --ag-ice: #6fd9ec;
+  --ag-ice-pale: #c6eef6;
+  --ag-silver: #d6dbe1;
+  --ag-cobalt: #2147c2;
+  --ag-cobalt-deep: #1a3796;
+  --ag-night: #0c1838;
+  /* subtle gradient finish on cobalt surfaces: a frosted top easing into deeper cobalt */
+  --ag-tone: linear-gradient(180deg, rgba(220, 244, 252, .22) 0%, rgba(220, 244, 252, 0) 55%, rgba(8, 20, 60, .18) 100%);
+  --ag-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(235, 250, 255, .4) 50%, transparent 60%, transparent 100%);
+  --ag-glow: 0 0 0 1px rgba(111, 217, 236, .35), 0 10px 28px -12px rgba(33, 71, 194, .55), 0 0 30px -14px rgba(111, 217, 236, .5);
+  --ag-glow-soft: 0 0 0 1px rgba(111, 217, 236, .22), 0 6px 18px -12px rgba(33, 71, 194, .4);
+  --ag-ease: cubic-bezier(.25, .7, .25, 1);
 }
 
-::selection { background: var(--tm-terracotta); color: var(--tm-on-terracotta); }
+::selection { background: var(--ag-ice); color: var(--ag-night); }
 
 /* Scrollbar */
-html { scrollbar-color: #a8754f transparent; }
+html { scrollbar-color: #9fb3c8 transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #b9906f; border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background: var(--tm-terracotta); background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--ag-ice-pale), #8fa6c4); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 
-:focus-visible { outline-color: var(--tm-terracotta) !important; }
+:focus-visible { outline-color: var(--ag-ice) !important; }
 
 /* ---------------------------------------------------------------- links */
-a { transition: color .3s var(--tm-ease), opacity .3s var(--tm-ease), background-size .45s var(--tm-ease); }
+a { transition: color .3s var(--ag-ease), opacity .3s var(--ag-ease), background-size .45s var(--ag-ease); }
 
-/* A fine terracotta-to-copper rule draws in under inline text links */
+/* A fine cobalt-to-ice rule draws in under inline text links */
 .elementor-widget-text-editor p a,
 .elementor-widget-theme-post-content p a,
 .elementor-widget-theme-post-content li a {
-  background-image: linear-gradient(90deg, var(--tm-terracotta), var(--tm-copper-light));
+  background-image: linear-gradient(90deg, var(--ag-cobalt), var(--ag-ice));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -53,7 +51,7 @@ a { transition: color .3s var(--tm-ease), opacity .3s var(--tm-ease), background
 .mega-menu-link:hover,
 .elementor-icon-list-item a:hover,
 .elementor-location-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover,
-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: #e08a5e !important; }
+footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--ag-ice) !important; }
 
 /* ---------------------------------------------------------------- buttons */
 .elementor-button,
@@ -64,22 +62,22 @@ input[type="submit"],
 input[type="button"],
 a[class*="btn"], button[class*="btn"], a[class*="cta"], a.hcta, a.buttoncta {
   transition:
-    background-color .35s var(--tm-ease),
-    background-position .9s var(--tm-ease),
-    border-color .35s var(--tm-ease),
-    color .35s var(--tm-ease),
-    box-shadow .35s var(--tm-ease),
-    transform .35s var(--tm-ease) !important;
+    background-color .35s var(--ag-ease),
+    background-position .9s var(--ag-ease),
+    border-color .35s var(--ag-ease),
+    color .35s var(--ag-ease),
+    box-shadow .4s var(--ag-ease),
+    transform .35s var(--ag-ease) !important;
 }
 
-/* Tonal finish with a warm sheen that crosses on hover. Layered as background images so no
-   pseudo-element (several components already use them) is touched. */
+/* Subtle gradient finish with a frosty sheen that glides across on hover. Layered as background
+   images so no pseudo-element (several components already use them) is touched. */
 .elementor-button,
 .hs-button,
 input[type="submit"],
 [class*="btn--primary"], [class*="btn--cta"], .btn-primary, .btn-p, .btn-g,
 .hw-cta__btn, .hwca-btn, .hwca-cta__btn, .hwpe-cta-btn, .exad-call-to-action-primary-btn, .buttoncta, .hcta, .gj-cta {
-  background-image: var(--tm-sheen), var(--tm-tone);
+  background-image: var(--ag-sheen), var(--ag-tone);
   background-repeat: no-repeat;
   background-size: 250% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -91,108 +89,129 @@ input[type="submit"]:hover,
 .hw-cta__btn:hover, .hwca-btn:hover, .hwca-cta__btn:hover, .hwpe-cta-btn:hover,
 .exad-call-to-action-primary-btn:hover, .buttoncta:hover, .hcta:hover, .gj-cta:hover {
   background-position: -60% 0, 0 0;
-  box-shadow: var(--tm-shadow) !important;
+  box-shadow: var(--ag-glow) !important;
   transform: translateY(-1px);
 }
 .elementor-button:active,
 .hs-button:active,
-input[type="submit"]:active { transform: translateY(0); box-shadow: var(--tm-shadow-soft) !important; }
+input[type="submit"]:active { transform: translateY(0); box-shadow: var(--ag-glow-soft) !important; }
 
-/* ghost / outline buttons take a copper edge */
+/* ghost / outline buttons take an icy edge */
 [class*="btn--ghost"]:hover, .btn-outline:hover, .btn-ghost:hover {
-  border-color: var(--tm-copper-light) !important;
-  box-shadow: var(--tm-shadow-soft) !important;
+  border-color: var(--ag-ice) !important;
+  box-shadow: var(--ag-glow-soft) !important;
 }
 
 /* header buttons (the nav resets box-shadow and background on every link with an id selector) */
 #hwnav a.hw-btn {
-  transition: gap .2s var(--tm-ease), transform .35s var(--tm-ease), box-shadow .35s var(--tm-ease),
-    border-color .35s var(--tm-ease), background-color .35s var(--tm-ease), background-position .9s var(--tm-ease) !important;
+  transition: gap .2s var(--ag-ease), transform .35s var(--ag-ease), box-shadow .4s var(--ag-ease),
+    border-color .35s var(--ag-ease), background-color .35s var(--ag-ease), background-position .9s var(--ag-ease) !important;
 }
 #hwnav a.hw-btn--cta {
-  background-image: var(--tm-sheen), var(--tm-tone) !important;
+  background-image: var(--ag-sheen), var(--ag-tone) !important;
   background-repeat: no-repeat !important;
   background-size: 250% 100%, 100% 100% !important;
   background-position: 160% 0, 0 0 !important;
 }
 #hwnav a.hw-btn--cta:hover, #hwnav a.hw-btn--cta:focus-visible {
   background-position: -60% 0, 0 0 !important;
-  box-shadow: var(--tm-shadow) !important;
+  box-shadow: var(--ag-glow) !important;
 }
 #hwnav a.hw-btn--ghost:hover, #hwnav a.hw-btn--ghost:focus-visible {
-  border-color: rgba(210, 164, 126, .75) !important;
+  border-color: rgba(111, 217, 236, .7) !important;
+  box-shadow: var(--ag-glow-soft) !important;
 }
 
 /* Arrow icons inside buttons glide forward on hover */
 .elementor-button .elementor-button-icon,
-.elementor-button svg { transition: transform .4s var(--tm-ease); }
+.elementor-button svg { transition: transform .4s var(--ag-ease); }
 .elementor-button:hover .elementor-button-icon,
 .elementor-button:hover .elementor-align-icon-right svg { transform: translateX(3px); }
 
-/* ---------------------------------------------------------------- cards & inputs */
+/* ---------------------------------------------------------------- glass surfaces
+ * Cards frost whatever sits behind them (the section washes, network lines and glows). The blur
+ * only affects what is painted behind the card, never its size or position. */
 .e-con.e-child[class*="card"],
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body) {
-  transition: box-shadow .45s var(--tm-ease), border-color .45s var(--tm-ease);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  transition: box-shadow .5s var(--ag-ease), border-color .5s var(--ag-ease);
 }
 .e-con.e-child[class*="card"]:hover,
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body):hover {
-  box-shadow: 0 0 0 1px rgba(168, 117, 79, .45), var(--tm-shadow);
+  box-shadow: inset 0 1px 0 rgba(235, 250, 255, .22), 0 0 0 1px rgba(111, 217, 236, .3), 0 16px 40px -20px rgba(33, 71, 194, .45);
 }
 
 input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
 select, textarea {
-  transition: border-color .3s var(--tm-ease), box-shadow .3s var(--tm-ease);
+  transition: border-color .3s var(--ag-ease), box-shadow .3s var(--ag-ease);
 }
 input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:focus {
-  border-color: var(--tm-terracotta) !important;
-  box-shadow: 0 0 0 3px rgba(204, 95, 51, .16) !important;
+  border-color: var(--ag-ice) !important;
+  box-shadow: 0 0 0 3px rgba(111, 217, 236, .22) !important;
 }
 
 /* ---------------------------------------------------------------- decorative media
- * The atmospheric hero video settles into a deep midnight blue; the infinity artwork reads as
- * copper. Photos, logos and screenshots are left untouched. */
+ * The atmospheric hero video cools to a glacial cobalt; the infinity artwork becomes icy cyan.
+ * Photos, logos and screenshots are left untouched. */
 .hwh-hero-mesh video,
 .e-background-video__media,
 .elementor-background-video-hosted {
-  filter: saturate(.55) brightness(.48) contrast(1.1) hue-rotate(8deg) !important;
+  filter: hue-rotate(-12deg) saturate(.85) brightness(.55) contrast(1.06) !important;
 }
 .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
-  filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-16deg) brightness(1.05) drop-shadow(0 22px 44px rgba(8, 14, 26, .45));
+  filter: hue-rotate(-28deg) saturate(.9) brightness(1.18) drop-shadow(0 0 26px rgba(111, 217, 236, .28));
 }
+
+/* ---------------------------------------------------------------- gentle floating
+ * Uses the independent `translate` property, which stacks with any transform a component
+ * already applies (parallax, hover), so nothing is displaced from its place in the layout. */
+@keyframes ag-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes ag-float-sm { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] { animation: ag-float 7s ease-in-out infinite; }
+.elementor-widget-icon-box .elementor-icon,
+.elementor-widget-icon .elementor-icon { animation: ag-float-sm 6s ease-in-out infinite; }
+.elementor-widget-icon-box:nth-child(2n) .elementor-icon,
+.elementor-widget-icon:nth-child(2n) .elementor-icon { animation-delay: -2s; }
+.elementor-widget-icon-box:nth-child(3n) .elementor-icon,
+.elementor-widget-icon:nth-child(3n) .elementor-icon { animation-delay: -4s; }
 
 /* ---------------------------------------------------------------- component touch-ups */
-/* Footer CTA tabs: the active label sits on the terracotta glider */
-.hwf.hwf.hwf .hwf-tab.is-active { color: var(--tm-on-terracotta); }
-/* Featured testimonial card: copper-to-midnight tonal gradient with a fine copper edge */
+/* Footer CTA tabs: the active label sits on the cobalt glider */
+.hwf.hwf.hwf .hwf-tab.is-active { color: var(--ag-frost); }
+/* Featured testimonial card: cobalt into night with a faint icy light in the corner */
 .hwh.hwh.hwh .hwh-mcard--accent,
 .hwh.hwh.hwh .hwh-mcard--accent:hover {
-  background: linear-gradient(150deg, #8a5636 0%, #3a2a2c 55%, #13203a 100%);
-  border-color: rgba(210, 164, 126, .35);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(111, 217, 236, .22) 0%, rgba(111, 217, 236, 0) 55%),
+    linear-gradient(150deg, #2147c2 0%, #17307f 55%, #0c1838 100%);
+  border-color: rgba(198, 238, 246, .3);
 }
-.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--tm-shadow); }
+.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--ag-glow); }
 
-/* Header: a soft copper glint drifts slowly along the bottom edge */
+/* Header: a thin line of icy light drifts slowly along the bottom edge */
 #hwnav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(168, 117, 79, 0) 32%, rgba(210, 164, 126, .75) 50%, rgba(168, 117, 79, 0) 68%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(111, 217, 236, 0) 30%, rgba(198, 238, 246, .8) 50%, rgba(111, 217, 236, 0) 70%, transparent 100%);
   background-size: 200% 100%;
-  animation: tm-glint 12s linear infinite;
+  animation: ag-glint 11s linear infinite;
 }
-@keyframes tm-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes ag-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
-/* ---------------------------------------------------------------- elegant scroll reveals (theme.js)
- * A soft rise with a faint settle in scale; transforms never affect layout. */
+/* ---------------------------------------------------------------- gentle float-up reveals (theme.js) */
 .ob-reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0) scale(.985);
-  transform-origin: 50% 100%;
-  transition: opacity 1.15s var(--tm-ease), transform 1.15s var(--tm-ease);
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 1.1s var(--ag-ease), transform 1.1s var(--ag-ease);
   transition-delay: var(--ob-delay, 0s);
 }
 .ob-reveal.ob-in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ob-reveal { opacity: 1; transform: none; transition: none; }
-  #hwnav::after { animation: none; }
+  #hwnav::after,
+  .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"],
+  .elementor-widget-icon-box .elementor-icon,
+  .elementor-widget-icon .elementor-icon { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
