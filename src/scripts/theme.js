@@ -21,14 +21,20 @@
   function apply(mode, animate) {
     if (mode !== 'day' && mode !== 'night') return;
     if (mode === current()) { sync(); return; }
-    if (animate) {
+    // While switching, per-element transitions are suspended (gx-switching): animating ~1,400 palette
+    // colours on every element at once froze the home page for 10+ seconds. The smooth cross-fade
+    // comes from a View Transition instead, which fades a snapshot of the page on the compositor.
+    function swap() {
       root.classList.add('gx-switching');
+      root.setAttribute('data-theme', mode);
+      sync();
       clearTimeout(timer);
-      timer = setTimeout(function () { root.classList.remove('gx-switching'); }, 650);
+      timer = setTimeout(function () { root.classList.remove('gx-switching'); }, 60);
+      document.dispatchEvent(new CustomEvent('gx:themechange', { detail: { mode: mode } }));
     }
-    root.setAttribute('data-theme', mode);
-    sync();
-    document.dispatchEvent(new CustomEvent('gx:themechange', { detail: { mode: mode } }));
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate && !still && document.startViewTransition) document.startViewTransition(swap);
+    else swap();
   }
   window.glocalTheme = { get: current, set: function (m) { apply(m, true); try { localStorage.setItem(KEY, m); } catch (e) {} } };
 

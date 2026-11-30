@@ -306,14 +306,15 @@ html[data-theme="night"] #hwnav .gx-mode .gx-moon { opacity: 0; transform: rotat
   #hwnav .gx-mode + .hw-burger { margin-left: 0; }
 }
 
-/* Smooth cross-fade of every colour while the mode changes (class set briefly by theme.js) */
+/* Day / Night switch: theme.js sets .gx-switching for a moment so no element animates its colours
+ * (per-element colour transitions across the whole page froze it for seconds); the visible
+ * cross-fade is a View Transition of the page snapshot instead. */
 html.gx-switching,
 html.gx-switching *,
 html.gx-switching *::before,
-html.gx-switching *::after {
-  transition: background-color .5s var(--gx-ease), color .5s var(--gx-ease), border-color .5s var(--gx-ease),
-    fill .5s var(--gx-ease), stroke .5s var(--gx-ease), box-shadow .5s var(--gx-ease), outline-color .5s var(--gx-ease) !important;
-}
+html.gx-switching *::after { transition: none !important; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--gx-ease); }
 
 /* ---------------------------------------------------------------- testimonial wall (home)
  * "Proof, in their own words": intro on the left, a wall of cards on the right, rotated 6deg, its
@@ -487,4 +488,179 @@ html[data-theme="night"] .hwh.hwh.hwh .gx-tw-card:not(.gx-tw-card--stat) { box-s
   html.gx-switching, html.gx-switching *, html.gx-switching *::before, html.gx-switching *::after { transition: none !important; }
   #hwnav .gx-mode svg { transition: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+/* ---------------------------------------------------------------- What We Deliver: card-stack showreel
+ * Motion adapted from the "Animated Cards" Jitter template: a deck of cards where the front card
+ * plays its own content animation, lifts, tilts and drops out of the frame while the next card
+ * scales forward and the dropped card rejoins the back of the stack. Three card treatments
+ * (brand slate / magenta glow / light) stand in for the template's black, photo and white cards.
+ * Lives here (not in the page CSS) so the build recolour leaves these Glocal values untouched.
+ * Without JS it stays a plain card grid; script.js adds .is-ready and drives the stack.
+ */
+.gx-deck {
+  --dk-stage: linear-gradient(180deg, #f7f8f9 0%, #eceff1 48%, #cfd8dc 100%);
+  --dk-stage-edge: rgba(19, 40, 47, .08);
+  --dk-foot: rgba(19, 40, 47, .5);
+  --dk-shadow: 0 30px 60px -28px rgba(19, 40, 47, .55), 0 10px 22px -14px rgba(19, 40, 47, .35);
+  --dk-ink-bg: linear-gradient(160deg, #305868 0%, #1d3a46 58%, #13282f 100%);
+  --dk-ink-fg: #ffffff; --dk-ink-sub: rgba(255, 255, 255, .74); --dk-ink-accent: #ff8fab;
+  --dk-glow-bg: linear-gradient(150deg, #f0457f 0%, #d91b5c 46%, #a70f41 100%);
+  --dk-glow-fg: #ffffff; --dk-glow-sub: rgba(255, 255, 255, .82); --dk-glow-ring: rgba(255, 194, 209, .55);
+  --dk-lite-bg: linear-gradient(180deg, #ffffff 0%, #fbf3f6 100%);
+  --dk-lite-fg: #13282f; --dk-lite-sub: rgba(19, 40, 47, .7); --dk-lite-accent: #d91b5c;
+  --dk-coin-face: radial-gradient(circle at 34% 28%, #ffffff 0%, #f7eef2 55%, #ecdfe5 100%);
+  --dk-coin-rim: #cdb3bf; --dk-coin-ink: #a70f41; --dk-coin-line: rgba(167, 15, 65, .18);
+  --dk-chip-bg: rgba(255, 255, 255, .16); --dk-chip-line: rgba(255, 255, 255, .3);
+  --dk-li: #13282f; --dk-li-sub: rgba(19, 40, 47, .7); --dk-li-num: rgba(19, 40, 47, .42);
+  --dk-li-line: rgba(19, 40, 47, .12); --dk-li-on: #ffffff; --dk-li-on-line: rgba(217, 27, 92, .28);
+  --dk-accent: #d91b5c; --dk-bar: rgba(217, 27, 92, .14);
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-deck {
+  --dk-stage: linear-gradient(180deg, #1c262c 0%, #151d22 52%, #0c1215 100%);
+  --dk-stage-edge: rgba(255, 255, 255, .07);
+  --dk-foot: rgba(243, 246, 247, .45);
+  --dk-shadow: 0 30px 60px -26px rgba(0, 0, 0, .85), 0 10px 22px -14px rgba(0, 0, 0, .6);
+  --dk-ink-bg: linear-gradient(160deg, #2b4d5b 0%, #1d3a46 55%, #0f2028 100%);
+  --dk-glow-bg: linear-gradient(150deg, #e0306b 0%, #b8164e 50%, #6e0a2c 100%);
+  --dk-lite-bg: linear-gradient(180deg, #27323a 0%, #1d2429 100%);
+  --dk-lite-fg: #f3f6f7; --dk-lite-sub: rgba(243, 246, 247, .7); --dk-lite-accent: #ff8fab;
+  --dk-coin-face: radial-gradient(circle at 34% 28%, #45515a 0%, #2c363d 55%, #20282d 100%);
+  --dk-coin-rim: #12181b; --dk-coin-ink: #ff8fab; --dk-coin-line: rgba(255, 143, 171, .22);
+  --dk-li: #f3f6f7; --dk-li-sub: rgba(243, 246, 247, .68); --dk-li-num: rgba(243, 246, 247, .4);
+  --dk-li-line: rgba(255, 255, 255, .1); --dk-li-on: rgba(255, 255, 255, .045); --dk-li-on-line: rgba(255, 143, 171, .32);
+  --dk-accent: #ff8fab; --dk-bar: rgba(255, 143, 171, .16);
+}
+
+/* Elementor's page wrapper uses overflow:hidden, which makes it a scroll container and stops the
+   deck from pinning (position: sticky). overflow:clip clips the same way without that side effect. */
+main.elementor-section:has([data-gx-deck]) { overflow: clip !important; }
+
+/* ---- layout: the stage is centred and pinned while the page scrolls through the deck.
+   script.js sets --deck-steps (one scroll stretch per card drop) once it takes over. */
+.hwh.hwh.hwh .gx-deck { display: block; margin-top: 34px; }
+.hwh.hwh.hwh .gx-deck.is-ready .gx-deck-track { position: relative; height: calc(100vh + var(--deck-steps, 5) * var(--deck-step, 62vh)); }
+.hwh.hwh.hwh .gx-deck.is-ready .gx-deck-pin {
+  position: sticky; top: 0; height: 100vh; display: grid; place-items: center;
+  padding: var(--deck-top, 84px) 0 24px; box-sizing: border-box;
+}
+.hwh.hwh.hwh .gx-deck-stage { width: min(780px, 100%); margin: 0 auto; }
+
+/* ---- stage (the template's 4:3 frame) */
+.hwh.hwh.hwh .gx-deck-stage {
+  position: relative; height: min(600px, calc(100vh - var(--deck-top, 84px) - 32px)); min-height: 500px; border-radius: 28px; overflow: hidden; isolation: isolate;
+  background: var(--dk-stage); box-shadow: inset 0 0 0 1px var(--dk-stage-edge);
+}
+.hwh.hwh.hwh .gx-deck-stage::before {   /* soft top light, like the template's backdrop */
+  content: ""; position: absolute; inset: -20% 10% 55% 10%; z-index: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .55), transparent); filter: blur(10px);
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-deck-stage::before { background: radial-gradient(closest-side, rgba(255, 143, 171, .08), transparent); }
+.hwh.hwh.hwh .gx-deck-cards { position: absolute; inset: 0; z-index: 1; }
+.hwh.hwh.hwh .gx-deck-foot {
+  position: absolute; left: 24px; right: 24px; bottom: 16px; z-index: 0; display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--fd, monospace); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--dk-foot); pointer-events: none;
+}
+.hwh.hwh.hwh .gx-deck-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 0; background: var(--dk-bar); }
+.hwh.hwh.hwh .gx-deck-prog i { display: block; height: 100%; width: 100%; background: var(--dk-accent); transform: scaleX(var(--deck-p, 0)); transform-origin: 0 50%; }
+.hwh.hwh.hwh .gx-deck-hint { display: inline-flex; align-items: center; gap: 5px; transition: opacity .4s ease; }
+.hwh.hwh.hwh .gx-deck-hint i { font-size: 13px; animation: gx-dk-nudge 1.6s ease-in-out infinite; }
+.hwh.hwh.hwh .gx-deck.is-end .gx-deck-hint { opacity: 0; }
+@keyframes gx-dk-nudge { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(3px); } }
+.hwh.hwh.hwh .gx-deck-brand { font-weight: 700; letter-spacing: .02em; font-size: .9rem; text-transform: none; }
+
+/* ---- cards */
+.hwh.hwh.hwh .gx-deck-card {
+  --cw: min(380px, 80%);
+  position: absolute; left: 50%; top: 66px; width: var(--cw); height: 418px; margin-left: calc(var(--cw) / -2);
+  display: flex; flex-direction: column; padding: 20px 22px 22px; border-radius: 24px; overflow: hidden;
+  text-decoration: none !important; box-shadow: var(--dk-shadow);
+  transform-origin: 50% 0; will-change: transform; backface-visibility: hidden;
+}
+.hwh.hwh.hwh .gx-deck-card:focus-visible { outline: 3px solid var(--dk-accent); outline-offset: 4px; }
+.hwh.hwh.hwh .gx-deck-card--ink { background: var(--dk-ink-bg); color: var(--dk-ink-fg); --sub: var(--dk-ink-sub); --acc: var(--dk-ink-accent); }
+.hwh.hwh.hwh .gx-deck-card--glow { background: var(--dk-glow-bg); color: var(--dk-glow-fg); --sub: var(--dk-glow-sub); --acc: #ffffff; }
+.hwh.hwh.hwh .gx-deck-card--lite { background: var(--dk-lite-bg); color: var(--dk-lite-fg); --sub: var(--dk-lite-sub); --acc: var(--dk-lite-accent);
+  --dk-chip-bg: rgba(217, 27, 92, .08); --dk-chip-line: rgba(217, 27, 92, .2); }
+html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --dk-chip-bg: rgba(255, 143, 171, .1); --dk-chip-line: rgba(255, 143, 171, .24); }
+
+.hwh.hwh.hwh .gx-deck-top { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+.hwh.hwh.hwh .gx-deck-chip { font-family: var(--fd, inherit); font-size: .74rem; font-weight: 700; letter-spacing: .08em; padding: 6px 11px; border-radius: 999px;
+  background: var(--dk-chip-bg); box-shadow: inset 0 0 0 1px var(--dk-chip-line); color: inherit; }
+.hwh.hwh.hwh .gx-deck-ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--dk-chip-bg); box-shadow: inset 0 0 0 1px var(--dk-chip-line); color: var(--acc); }
+.hwh.hwh.hwh .gx-deck-ic svg { width: 19px; height: 19px; }
+
+.hwh.hwh.hwh .gx-deck-hero { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; margin: 6px -22px 0; }
+.hwh.hwh.hwh .gx-deck-body { position: relative; z-index: 2; display: flex; flex-direction: column; }
+.hwh.hwh.hwh .gx-deck-title { display: block; font-weight: 800; font-size: 1.32rem; letter-spacing: -0.02em; line-height: 1.15; color: inherit; text-wrap: balance; }
+.hwh.hwh.hwh .gx-deck-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: .92rem; line-height: 1.5; color: var(--sub); }
+.hwh.hwh.hwh .gx-deck-more { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; font-family: var(--fd, inherit); font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--acc); transition: gap .3s var(--gx-ease); }
+.hwh.hwh.hwh .gx-deck-more i { font-size: 15px; }
+.hwh.hwh.hwh .gx-deck-card:hover .gx-deck-more { gap: 11px; }
+
+/* hero: warping wordmark (the template's "wild" card) */
+.hwh.hwh.hwh .gx-deck-word {
+  display: block; font-family: var(--fd, inherit); font-weight: 700; font-size: 4.1rem; letter-spacing: -0.06em; line-height: 1; color: inherit;
+  transform-origin: 40% 55%; white-space: nowrap;
+}
+.hwh.hwh.hwh .gx-deck-card.is-front .gx-deck-word { animation: gx-dk-word-in .8s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes gx-dk-word-in { 0% { transform: translateY(48%) scale(.92); opacity: 0; clip-path: inset(0 0 100% 0); } 100% { transform: none; opacity: 1; clip-path: inset(-20% -20% -20% -20%); } }
+@keyframes gx-dk-word-warp {
+  0% { transform: none; }
+  55% { transform: translate(6%, 4%) rotate(14deg) scale(1.9) skewX(-8deg); }
+  100% { transform: translate(14%, 16%) rotate(26deg) scale(3) skewX(-14deg); }
+}
+
+/* hero: rippling rings (stands in for the template's photo card) */
+.hwh.hwh.hwh .gx-deck-rings { position: absolute; inset: 0; display: grid; place-items: center; }
+.hwh.hwh.hwh .gx-deck-rings i { position: absolute; width: 96px; height: 96px; border-radius: 50%; border: 1px solid var(--dk-glow-ring); opacity: 0; }
+.hwh.hwh.hwh .gx-deck-card.is-front .gx-deck-rings i { animation: gx-dk-ripple 2.8s cubic-bezier(.2, .6, .35, 1) infinite; }
+.hwh.hwh.hwh .gx-deck-rings i:nth-child(2) { animation-delay: .7s !important; }
+.hwh.hwh.hwh .gx-deck-rings i:nth-child(3) { animation-delay: 1.4s !important; }
+.hwh.hwh.hwh .gx-deck-rings i:nth-child(4) { animation-delay: 2.1s !important; }
+@keyframes gx-dk-ripple { 0% { transform: scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: scale(3.1); opacity: 0; } }
+.hwh.hwh.hwh .gx-deck-bigic { position: relative; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38), 0 18px 40px -14px rgba(60, 0, 20, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hwh.hwh.hwh .gx-deck-bigic svg { width: 42px; height: 42px; }
+.hwh.hwh.hwh .gx-deck-card.is-front .gx-deck-bigic { animation: gx-dk-pop .9s cubic-bezier(.34, 1.56, .64, 1) both, gx-dk-float 3.6s ease-in-out .9s infinite; }
+.hwh.hwh.hwh .gx-deck-card.is-out .gx-deck-bigic { animation: gx-dk-out .5s cubic-bezier(.6, 0, .4, 1) both; }
+@keyframes gx-dk-pop { 0% { transform: scale(.4) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes gx-dk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes gx-dk-out { to { transform: scale(1.25) rotate(18deg); } }
+
+/* hero: flipping 3D coin (the template's USD / BTC / ETH card); rim layers are added by script.js */
+.hwh.hwh.hwh .gx-deck-hero--coin { perspective: 700px; }
+.hwh.hwh.hwh .gx-deck-coin { position: relative; width: 136px; height: 136px; transform-style: preserve-3d; }
+.hwh.hwh.hwh .gx-deck-coin-face, .hwh.hwh.hwh .gx-deck-coin-rim {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+}
+.hwh.hwh.hwh .gx-deck-coin-face {
+  background: var(--dk-coin-face); color: var(--dk-coin-ink); transform: translateZ(5px);
+  box-shadow: inset 0 0 0 6px var(--dk-coin-line), inset 0 0 0 7px rgba(255, 255, 255, .5), 0 22px 36px -22px rgba(19, 40, 47, .55);
+  font-family: var(--fd, inherit); font-weight: 600; font-size: 2rem; letter-spacing: -0.03em;
+}
+.hwh.hwh.hwh .gx-deck-coin-rim { background: var(--dk-coin-rim); }
+
+/* ---- reduced motion & small screens */
+@media (max-width: 1020px) {
+  .hwh.hwh.hwh .gx-deck-stage { min-height: 480px; }
+}
+@media (max-width: 560px) {
+  .hwh.hwh.hwh .gx-deck-stage { min-height: 470px; border-radius: 22px; }
+  .hwh.hwh.hwh .gx-deck-card { --cw: 86%; height: 404px; top: 62px; padding: 18px 18px 20px; }
+  .hwh.hwh.hwh .gx-deck-hero { margin: 6px -18px 0; }
+  .hwh.hwh.hwh .gx-deck-word { font-size: 3.3rem; }
+  .hwh.hwh.hwh .gx-deck-foot span:nth-child(2), .hwh.hwh.hwh .gx-deck-foot span:nth-child(4) { display: none; }
+}
+
+/* no JS: the stage becomes a simple scrolling row of the same cards */
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-stage { height: auto; overflow-x: auto; padding: 24px; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-cards { position: static; display: flex; gap: 16px; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-card { position: relative; left: auto; top: auto; margin: 0; flex: 0 0 300px; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-foot { display: none; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-prog { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hwh.hwh.hwh .gx-deck-card, .hwh.hwh.hwh .gx-deck-card *, .hwh.hwh.hwh .gx-deck-hint i { animation: none !important; transition: none !important; }
 }

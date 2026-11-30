@@ -526,3 +526,428 @@
 window._googlesitekit = window._googlesitekit || {};
 window._googlesitekit.contentEvents = {"postID":15878,"isReadableSinglePost":false,"hasVimeoEmbed":false,"wordCount":0,"estimatedReadTimeSeconds":0,"isLastPageOfMultiPagePost":false,"readTimeThresholdPercent":85,"minimumReadTimeSeconds":5};
 //# sourceURL=googlesitekit-events-provider-content-events-js-before
+;
+/* ---------- Featured work: orbit showreel ----------
+   Case cards orbit a glowing core on a tilted ellipse in a continuous loop:
+   cards in front grow, sharpen and pass over the core; cards behind shrink,
+   dim and pass under it. The core counts which case is in front. Hover pauses,
+   drag spins (with inertia), keyboard focus brings a card to the front.
+   Without JS, under reduced motion, or below 860px it stays the card grid. */
+(function(){
+  function initOrbit(){
+    var el = document.querySelector('[data-hwh-orbit]');
+    if(!el || el.dataset.orbitInit) return;
+    el.dataset.orbitInit = '1';
+    var cards = Array.prototype.slice.call(el.querySelectorAll('.hwh-ccard'));
+    var N = cards.length; if(N < 2) return;
+    var svg = el.querySelector('.hwh-orbit-svg');
+    var rings = svg ? svg.querySelectorAll('ellipse') : [];
+    var sats = Array.prototype.slice.call(el.querySelectorAll('.hwh-orbit-sat'));
+    var core = el.querySelector('.hwh-orbit-core');
+    var numEl = el.querySelector('.hwh-orbit-num');
+    var cliEl = el.querySelector('.hwh-orbit-client');
+    var totEl = el.querySelector('.hwh-orbit-count span');
+    var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function(f){ return setTimeout(function(){ f(Date.now()); }, 16); };
+    var TAU = Math.PI * 2, SEG = TAU / N, HALF_PI = Math.PI / 2;
+    var REV = 34000;                       /* ms per full revolution */
+    var BASE = TAU / REV;                  /* rad per ms */
+    function pad(n){ return (n < 9 ? '0' : '') + (n + 1); }
+    if(totEl) totEl.textContent = '/ ' + (N < 10 ? '0' : '') + N;
+
+    var live = false, running = false, visible = false, introAt = 0, introDone = false;
+    var W = 0, H = 0, cardW = 250, cardH = 240, rx = 400, ry = 150;
+    var angle = HALF_PI, vel = -BASE, last = 0, front = -1;
+    var hovered = -1, focused = -1;
+    var boost = cards.map(function(){ return 0; });
+    var zs = cards.map(function(){ return -1; });
+    var mx = 0, my = 0, pmx = 0, pmy = 0, rect = null;
+    var drag = null, suppressClick = false;
+    var MAXV = 0.009;                      /* fling cap, rad per ms */
+    function clampV(v){ return Math.max(-MAXV, Math.min(MAXV, v)); }
+    var SATS = [[1, 1, 1.0, 0], [1, 1, 1.0, Math.PI], [1.13, 1.26, -0.55, 1.2], [0.66, 0.6, 1.6, 2.4]];
+
+    function wantLive(){
+      if(mqReduce && mqReduce.matches) return false;
+      var host = el.parentElement || el;
+      return host.clientWidth >= 860;
+    }
+
+    function layout(){
+      W = el.clientWidth;
+      cardW = Math.max(210, Math.min(250, W * 0.195));
+      el.style.setProperty('--orb-card', cardW + 'px');
+      cardH = 0;
+      cards.forEach(function(c){ cardH = Math.max(cardH, c.offsetHeight); });
+      rx = Math.min(W / 2 - cardW * 0.42, 580);
+      ry = rx * 0.46;
+      var coreD = Math.max(188, Math.min(220, rx * 0.4));
+      H = Math.round(2 * (ry + cardH / 2 + 28));
+      el.style.setProperty('--orb-h', H + 'px');
+      el.style.setProperty('--orb-core', coreD + 'px');
+      if(svg){
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var spec = [[1.13, 1.26], [1, 1], [0.66, 0.6]];
+        for(var k = 0; k < rings.length && k < 3; k++){
+          rings[k].setAttribute('cx', W / 2); rings[k].setAttribute('cy', H / 2);
+          rings[k].setAttribute('rx', rx * spec[k][0]); rings[k].setAttribute('ry', ry * spec[k][1]);
+        }
+      }
+    }
+
+    function swap(node, text){
+      if(!node) return;
+      node.textContent = text;
+      node.classList.remove('is-swap'); void node.offsetWidth; node.classList.add('is-swap');
+    }
+    function setFront(i){
+      if(i === front) return;
+      if(front >= 0 && cards[front]) cards[front].classList.remove('is-front');
+      front = i;
+      cards[i].classList.add('is-front');
+      var c = cards[i].querySelector('.hwh-ccard-client');
+      swap(numEl, pad(i));
+      swap(cliEl, c ? c.textContent : '');
+    }
+
+    function nearest(target){
+      var d = ((target - angle) % TAU + TAU) % TAU;
+      if(d > Math.PI) d -= TAU;
+      return angle + d;
+    }
+
+    function frame(now){
+      if(!running) return;
+      var dt = last ? Math.min(64, now - last) : 16; last = now;
+
+      /* intro: cards spiral out of the core into orbit */
+      var p = 1;
+      if(!introDone){
+        if(!introAt) introAt = now;
+        p = Math.min(1, (now - introAt) / 1900);
+        if(p >= 1) introDone = true;
+      }
+      var e = 1 - Math.pow(1 - p, 4);
+
+      /* rotation, all frame-synced and time-based so it stays smooth at any
+         refresh rate:
+         - drag: the orbit follows the pointer through a short smoothing spring;
+           its velocity is measured from the rendered motion, not raw events
+         - release: that velocity carries on and eases back into the auto spin
+           (no hard stop), so a fling coasts and settles naturally
+         - hover eases the spin to rest; keyboard focus steers a card to front */
+      var prev = angle;
+      if(drag && drag.moved){
+        angle += (drag.target - angle) * (1 - Math.exp(-dt / 65));
+        var inst = (angle - prev) / dt;
+        vel += (inst - vel) * (1 - Math.exp(-dt / 50));
+      } else if(focused >= 0){
+        var tgt = nearest(HALF_PI - focused * SEG);
+        angle += (tgt - angle) * (1 - Math.exp(-dt / 160));
+        vel = 0;
+      } else {
+        var autoV = (hovered >= 0 && !drag) ? 0 : -BASE;
+        vel += (autoV - vel) * (1 - Math.exp(-dt / 900));
+        angle += vel * dt;
+      }
+
+      /* soft pointer parallax */
+      pmx += (mx - pmx) * 0.06; pmy += (my - pmy) * 0.06;
+      var tiltY = ry * (1 + pmy * 0.1), shiftX = pmx * 14;
+
+      var spin = (1 - e) * TAU * 0.9;
+      var R = 0.12 + 0.88 * e;
+      var best = -2, bestI = 0, t = now / 1000;
+      for(var i = 0; i < N; i++){
+        var th = angle + i * SEG + spin;
+        var s = Math.sin(th), co = Math.cos(th), d = (s + 1) / 2;
+        boost[i] += ((i === hovered ? 1 : 0) - boost[i]) * Math.min(1, dt * 0.012);
+        var x = rx * co * R + shiftX * d;
+        var y = tiltY * s * R + Math.sin(t * 1.1 + i * 1.7) * 5 * e;
+        var sc = (0.6 + 0.4 * d) * (0.55 + 0.45 * e) * (1 + 0.07 * boost[i]);
+        var rot = -co * 5 * (1 - d * 0.6) * e;
+        var c = cards[i];
+        c.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (y - cardH / 2).toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ') rotate(' + rot.toFixed(2) + 'deg)';
+        c.style.opacity = ((0.3 + 0.7 * d) * e).toFixed(3);
+        var z = 10 + Math.round(d * 80) + (i === hovered ? 30 : 0);
+        if(z !== zs[i]){ zs[i] = z; c.style.zIndex = String(z); }
+        if(s > best){ best = s; bestI = i; }
+      }
+      if(e > 0.6) setFront(bestI);
+
+      /* progress until the next case reaches the front */
+      var u = (HALF_PI - angle - spin) / SEG;
+      if(core) core.style.setProperty('--orb-p', (u - Math.round(u) + 0.5).toFixed(3));
+
+      /* satellites riding the rings */
+      for(var k = 0; k < sats.length; k++){
+        var sp = SATS[k % SATS.length];
+        var a = t * sp[2] * 0.5 + sp[3] - spin;
+        var ss = Math.sin(a);
+        sats[k].style.transform = 'translate3d(' + (W / 2 + Math.cos(a) * rx * sp[0] * R).toFixed(1) + 'px,' + (H / 2 + ss * ry * sp[1] * R).toFixed(1) + 'px,0) scale(' + (0.6 + 0.5 * (ss + 1) / 2).toFixed(3) + ')';
+        sats[k].style.opacity = ((0.3 + 0.7 * (ss + 1) / 2) * e).toFixed(3);
+      }
+
+      if(core){
+        core.style.transform = 'translate3d(' + (pmx * -8).toFixed(2) + 'px,' + (pmy * -6).toFixed(2) + 'px,0) scale(' + (0.4 + 0.6 * e).toFixed(4) + ')';
+        core.style.opacity = Math.min(1, e * 1.6).toFixed(3);
+      }
+
+      raf(frame);
+    }
+
+    function start(){ if(running || !live || !visible || document.hidden) return; running = true; last = 0; raf(frame); }
+    function stop(){ running = false; }
+
+    function enable(){
+      live = true;
+      el.classList.add('is-live');
+      cards.forEach(function(c){ c.classList.remove('reveal'); c.classList.add('hwh-in'); c.style.opacity = '0'; c.style.transform = ''; });
+      layout();
+      start();
+    }
+    function disable(){
+      live = false; stop();
+      el.classList.remove('is-live');
+      el.style.removeProperty('--orb-h');
+      cards.forEach(function(c){ c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = ''; c.classList.remove('is-front'); });
+      front = -1;
+    }
+    function check(){
+      var w = wantLive();
+      rect = null;
+      if(w && !live) enable(); else if(!w && live) disable(); else if(live) layout();
+    }
+
+    /* interaction */
+    cards.forEach(function(c, i){
+      c.addEventListener('mouseenter', function(){ if(live) hovered = i; });
+      c.addEventListener('mouseleave', function(){ if(hovered === i) hovered = -1; });
+      /* keyboard focus only: a mouse press also focuses the link, and steering
+         on that would yank the orbit as soon as a drag ends */
+      c.addEventListener('focus', function(){
+        var kb = true;
+        try { kb = c.matches(':focus-visible'); } catch(_e){}
+        if(live && kb) focused = i;
+      });
+      c.addEventListener('blur', function(){ if(focused === i) focused = -1; });
+      c.addEventListener('click', function(ev){ if(suppressClick){ ev.preventDefault(); ev.stopPropagation(); suppressClick = false; } }, true);
+      c.addEventListener('dragstart', function(ev){ if(live) ev.preventDefault(); });
+    });
+    /* the stage rect is cached (re-read on enter, scroll and resize) so pointer
+       moves never force a layout in the middle of the animation */
+    function readRect(){ rect = el.getBoundingClientRect(); }
+    window.addEventListener('scroll', function(){ rect = null; }, { passive: true });
+    el.addEventListener('pointerenter', readRect);
+    el.addEventListener('pointermove', function(ev){
+      if(!live) return;
+      if(!rect) readRect();
+      mx = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
+      my = ((ev.clientY - rect.top) / rect.height - 0.5) * 2;
+      if(drag){
+        if(!drag.moved && Math.abs(ev.clientX - drag.x) > 5){
+          drag.moved = true; el.classList.add('is-drag');
+          hovered = -1;
+          drag.x = ev.clientX; drag.a0 = angle; drag.target = angle;
+          try { el.setPointerCapture(ev.pointerId); } catch(_e){}
+        }
+        if(drag.moved){
+          /* the front of the orbit tracks the pointer 1:1 */
+          drag.target = drag.a0 - (ev.clientX - drag.x) / (rx || 400);
+        }
+      }
+    });
+    el.addEventListener('pointerleave', function(){ mx = 0; my = 0; });
+    el.addEventListener('pointerdown', function(ev){
+      if(!live || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+      drag = { x: ev.clientX, a0: angle, target: angle, moved: false };
+    });
+    function endDrag(){
+      if(!drag) return;
+      if(drag.moved){
+        suppressClick = true;
+        vel = clampV(vel);
+        setTimeout(function(){ suppressClick = false; }, 60);
+      }
+      el.classList.remove('is-drag');
+      drag = null;
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('lostpointercapture', endDrag);
+
+    /* horizontal trackpad swipe / shift+wheel spins the orbit; plain vertical
+       wheel is left alone so the page still scrolls normally */
+    el.addEventListener('wheel', function(ev){
+      if(!live) return;
+      var dx = ev.deltaX || (ev.shiftKey ? ev.deltaY : 0);
+      if(!dx || Math.abs(dx) < Math.abs(ev.shiftKey ? 0 : ev.deltaY)) return;
+      ev.preventDefault();
+      var unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1;
+      vel = clampV(vel - dx * unit / (rx || 400) / 90);
+    }, { passive: false });
+
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(entries){
+        visible = entries[0].isIntersecting;
+        if(visible) start(); else stop();
+      }, { rootMargin: '120px 0px' }).observe(el);
+    } else { visible = true; }
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) stop(); else start(); });
+    var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(check, 120); });
+    if(mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', check);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(live) layout(); });
+    check();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOrbit);
+  else initOrbit();
+})();
+;
+/* ---------- What We Deliver: scroll-driven card stack ----------
+   Motion adapted from the "Animated Cards" Jitter template, scrubbed by scroll:
+   the stage stays pinned in the middle of the screen while the page scrolls
+   through a tall track. Each stretch of scroll drops one card: it lifts and
+   tilts, then falls out of the frame with a rotation (a "reason"/"trusted"
+   wordmark warps as it goes) while the next card scales forward from the stack.
+   Scrolling back up reverses it exactly. The coin cards keep flipping on a timer
+   while in front. Reduced motion: cards switch at the same scroll points, no drop. */
+(function(){
+  function initDeck(){
+    var deck = document.querySelector('[data-gx-deck]');
+    if(!deck || deck.dataset.deckInit) return;
+    deck.dataset.deckInit = '1';
+    var track = deck.querySelector('.gx-deck-track');
+    var cards = Array.prototype.slice.call(deck.querySelectorAll('.gx-deck-card'));
+    var countEl = deck.querySelector('.gx-deck-count');
+    var N = cards.length; if(!track || N < 2) return;
+    var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function reduced(){ return !!(mqReduce && mqReduce.matches); }
+
+    var STEPS = N - 1;                        /* drops: the last card stays in front */
+    var PEEK = 20, SHRINK = 0.065;           /* stack offset / scale per depth */
+    var LIFT = 0.24;                          /* share of a drop spent on the anticipation lift */
+    var FALLS = [[-10, -14], [-4, -9], [-13, -12], [-7, -15], [-3, -8], [-11, -11]];  /* x %, rotate deg */
+    var W = 380, H = 418, front = -1, queued = false;
+
+    function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+    function easeOut(x){ return 1 - Math.pow(1 - x, 3); }
+    function easeInOut(x){ return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function pad(n){ return (n < 9 ? '0' : '') + (n + 1); }
+
+    /* ---- coins: 3D rim + back face, flipping on a timer while in front */
+    var coins = cards.map(function(c){
+      var coin = c.querySelector('.gx-deck-coin');
+      if(!coin || !coin.animate) return null;
+      var labels = (coin.getAttribute('data-labels') || '').split(',');
+      var faceA = coin.querySelector('.gx-deck-coin-face');
+      for(var k = 0; k < 9; k++){
+        var rim = document.createElement('span');
+        rim.className = 'gx-deck-coin-rim';
+        rim.style.transform = 'translateZ(' + (4 - k) + 'px)';
+        coin.insertBefore(rim, faceA);
+      }
+      var faceB = faceA.cloneNode(true);
+      faceB.style.transform = 'rotateY(180deg) translateZ(5px)';
+      faceA.style.backfaceVisibility = faceB.style.backfaceVisibility = 'hidden';
+      coin.appendChild(faceB);
+      return { el: coin, labels: labels, faces: [faceA, faceB], angle: 0, idx: 0, timer: 0 };
+    });
+    function coinStep(co){
+      co.idx = (co.idx + 1) % co.labels.length;
+      var showing = Math.round(co.angle / 180) % 2;
+      co.faces[1 - showing].textContent = co.labels[co.idx];
+      var from = co.angle, to = co.angle + 180;
+      co.angle = to;
+      co.el.animate([{ transform: 'rotateY(' + from + 'deg)' }, { transform: 'rotateY(' + to + 'deg)' }],
+        { duration: 720, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    }
+    function coinStart(i){ var co = coins[i]; if(!co || reduced()) return; coinStop(i); co.timer = setInterval(function(){ if(!document.hidden) coinStep(co); }, 1150); }
+    function coinStop(i){ var co = coins[i]; if(co && co.timer){ clearInterval(co.timer); co.timer = 0; } }
+
+    function setFront(ci){
+      if(front >= 0){ cards[front].classList.remove('is-front'); coinStop(front); }
+      front = ci;
+      var c = cards[ci];
+      c.classList.remove('is-front'); void c.offsetWidth; c.classList.add('is-front');
+      coinStart(ci);
+      cards.forEach(function(card, k){
+        card.setAttribute('aria-hidden', k === ci ? 'false' : 'true');
+        card.tabIndex = k === ci ? 0 : -1;
+      });
+      if(countEl) countEl.textContent = pad(ci) + ' / ' + (N < 10 ? '0' : '') + N;
+    }
+
+    function measure(){
+      W = cards[0].offsetWidth || W; H = cards[0].offsetHeight || H;
+      var nav = document.getElementById('hwnav') || document.querySelector('header');
+      var nh = nav ? nav.getBoundingClientRect().height : 72;
+      deck.style.setProperty('--deck-top', Math.round(clamp(nh, 56, 140) + 12) + 'px');
+    }
+
+    function progress(){
+      var span = track.offsetHeight - window.innerHeight;
+      if(span <= 0) return 0;
+      return clamp(-track.getBoundingClientRect().top / span, 0, 1);
+    }
+
+    function render(){
+      queued = false;
+      /* a short dwell at both ends so the first and last cards can be read */
+      var s = clamp((progress() - 0.04) / 0.92, 0, 1) * STEPS;
+      if(reduced()) s = Math.round(s);
+      var f = Math.min(Math.floor(s), STEPS), t = s - f;
+      if(f === STEPS) t = 0;
+      var promo = t <= LIFT ? 0 : easeInOut(clamp((t - LIFT) / (1 - LIFT) * 1.2, 0, 1));
+
+      for(var k = 0; k < N; k++){
+        var card = cards[k], rel = (k - f + N) % N, tf, op = 1, z;
+        var word = card.querySelector('.gx-deck-word');
+        if(rel === 0 && t > 0){
+          /* the dropping card: lift + tilt, then fall out of the frame */
+          var fall = FALLS[k % FALLS.length], tx, ty, rot, sc;
+          if(t < LIFT){
+            var e1 = easeOut(t / LIFT);
+            tx = 0; ty = -0.05 * H * e1; rot = 2.5 * e1; sc = 1 + 0.01 * e1;
+          } else {
+            var u = (t - LIFT) / (1 - LIFT), e2 = u * u;
+            tx = fall[0] / 100 * W * e2; ty = -0.05 * H + 1.6 * H * e2; rot = 2.5 + (fall[1] - 2.5) * e2; sc = 1.01 + 0.01 * e2;
+          }
+          tf = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+          z = 300;
+          if(word){
+            var w = easeInOut(clamp(t / 0.6, 0, 1));
+            word.style.transform = 'translate(' + (14 * w).toFixed(1) + '%,' + (16 * w).toFixed(1) + '%) rotate(' + (26 * w).toFixed(1) + 'deg) scale(' + (1 + 2 * w).toFixed(3) + ') skewX(' + (-14 * w).toFixed(1) + 'deg)';
+          }
+        } else {
+          /* stacked cards ease one step forward as the front one falls */
+          var d = rel - (rel > 0 ? promo : 0), dd = Math.min(d, 2);
+          tf = 'translate3d(0,' + (-dd * PEEK).toFixed(1) + 'px,0) scale(' + (1 - dd * SHRINK).toFixed(4) + ')';
+          op = d <= 2 ? 1 : clamp(3 - d, 0, 1);
+          z = 100 - rel;
+          if(word && word.style.transform) word.style.transform = '';
+        }
+        card.style.transform = tf;
+        card.style.opacity = op;
+        card.style.zIndex = z;
+      }
+
+      var shown = (t > 0 && promo >= 0.5) ? (f + 1) % N : f;
+      if(shown !== front) setFront(shown);
+      deck.style.setProperty('--deck-p', (s / STEPS).toFixed(4));
+      deck.classList.toggle('is-end', s >= STEPS - 0.02);
+    }
+    function request(){ if(!queued){ queued = true; requestAnimationFrame(render); } }
+
+    deck.style.setProperty('--deck-steps', STEPS);
+    deck.classList.add('is-ready');
+    cards.forEach(function(c){ c.style.transition = 'none'; });
+    measure();
+    render();
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', function(){ measure(); request(); });
+    if(mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', request);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); request(); });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDeck);
+  else initDeck();
+})();
