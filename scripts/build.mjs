@@ -135,7 +135,7 @@ for (const [from, to] of Object.entries(site.redirects || {})) {
   redirects++;
 }
 
-// --- obsidian / acid-lime colour theme ----------------------------------------
-const themed = await themeDist(DIST);
+// --- Glocal AI colour theme (Day / Night palettes) ----------------------------
+const { changed: themed, vars } = await themeDist(DIST);
 
-console.log(`Built ${count} pages and ${redirects} redirects into dist/ (theme applied to ${themed} files)`);
+console.log(`Built ${count} pages and ${redirects} redirects into dist/ (theme applied to ${themed} files, ${vars} day/night colour pairs)`);

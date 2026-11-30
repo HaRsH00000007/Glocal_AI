@@ -1,30 +1,29 @@
-// Arctic Glacier theme: a build-time colour remap applied to everything in dist/.
+// Glocal AI theme: a build-time colour remap applied to everything in dist/, with Day and Night
+// palettes switchable at runtime.
 //
 // The imported pages hard-code their palette in thousands of places (page CSS, inline styles,
 // CSS strings inside scripts), so instead of overriding selectors one by one we rewrite each
-// colour according to the role it plays where it is used:
+// colour according to the role it plays where it is used. Every colour is mapped twice, once per
+// mode; when the two differ the colour is replaced by a custom property (var(--gxN)) whose Day and
+// Night values live in /styles/glocal-palette.css, switched by <html data-theme="day|night">.
 //
-//   background  light surfaces -> frosted white, dark surfaces -> deep cobalt night,
-//               solid accents (buttons) -> deep cobalt, pale tints -> glacial ice
-//   text        dark text -> deep navy ink, mid greys -> pale silver, light text -> frost,
-//               accent text -> icy cyan, deep accent text -> cobalt
-//   border      pale silver hairlines on light, cobalt hairlines on dark, accents -> icy cyan
-//   shadow      softened and tinted cobalt; coloured glows -> soft icy-cyan glow
+// Palette taken from glocalrpo.com: magenta #D91B5C, slate teal #305868, crimson #A70F41,
+// blush #FF8FAB / #FFC2D1, charcoal #1D1D1D, off-white #F8F8F8.
+//
+//   Day    every neutral surface -> white / soft cool off-white (the darker the original, the
+//          more it reads as a tinted panel), every neutral text -> slate ink, scrims -> white
+//          veils; buttons -> Glocal magenta, tinted panels -> blush / pale slate,
+//          accent text -> magenta (blush pink where it lands on a dark surface, theme.js)
+//   Night  light surfaces -> raised slate charcoal, dark surfaces -> deep charcoal,
+//          buttons -> Glocal magenta, pale tints -> dark rose; dark text -> soft white,
+//          accent text -> blush pink
 //
 // Only colour values change; no selector, property or layout value is touched.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Palette (HSL hue / saturation). Lightness is derived from each original colour.
-const P = {
-  deep: { h: 222, s: 0.55 },      // deep cobalt night #0c1838 family
-  frost: { h: 205, s: 0.45 },     // frosted white #f3f8fb family
-  cobalt: { h: 223, s: 0.72 },    // deep cobalt #2147c2
-  ice: { h: 189, s: 0.78 },       // icy cyan #6fd9ec
-  silver: { h: 212, s: 0.14 },    // pale silver #d6dbe1
-};
-const INK = '#f3f8fb';          // text placed on cobalt surfaces (frost)
-const SKIP = /(^|[\\/])(theme\.css|theme\.js)$/;
+const INK = '#ffffff';          // text placed on solid magenta surfaces
+const SKIP = /(^|[\\/])(theme\.css|theme\.js|glocal-palette\.css)$/;
 
 // ---------------------------------------------------------------- colour maths
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -69,79 +68,176 @@ function format([r, g, b], a, asHex) {
 const isRed = ({ h, s, c }) => c > 0.25 && s > 0.45 && (h < 12 || h > 340);   // errors keep their red
 const isAccent = ({ c, l }) => c >= 0.12 && l > 0.18;
 
+// Hue / saturation families (lightness is derived from each original colour)
+const H = {
+  slate: 197,      // #305868 slate teal
+  ink: 200,        // slate ink / charcoal greys
+  magenta: 339,    // #D91B5C
+  pink: 345,       // #FF8FAB blush
+  blush: 340,      // warm white
+};
+
 /**
- * Map one colour for a role. Returns { value, lime } where lime = a solid cobalt surface
- * (the flag keeps its historical name) whose text must switch to INK.
- *
- * Keeps the site's light/dark rhythm: light surfaces become frosted white, dark surfaces become
- * deep cobalt, and text keeps the same contrast direction it had. Solid accents (buttons) become
- * cobalt, accent text and glows icy cyan, hairlines pale silver.
+ * Map one colour for a role in one mode. Returns { value, lime } where lime = a solid magenta
+ * surface (the flag keeps its historical name) whose text must switch to INK.
  */
-export function mapColor(tok, role) {
-  const p = parse(tok);
-  if ([p.r, p.g, p.b, p.a].some(Number.isNaN)) return { value: tok, lime: false };
-  const hsl = rgbToHsl(p.r, p.g, p.b);
+function mapMode(p, hsl, role, mode) {
+  return mode === 'night' ? mapNight(p, hsl, role) : mapDay(p, hsl, role);
+}
+
+const tools = p => ({
+  out: (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex),
+  R: v => ({ value: v, lime: false }),
+});
+
+// Day: an all-light Glocal page. Neutral surfaces become white / cool off-white, keeping the
+// original elevation order (raised panels lighter than the page), neutral text becomes slate ink
+// (muted greys stay lighter), and translucent scrims swap polarity so text over photos and video
+// keeps its contrast.
+function mapDay(p, hsl, role) {
   const { l } = hsl;
-  if (p.a === 0) return { value: tok, lime: false };
-  if (isRed(hsl)) return { value: tok, lime: false };
-
-  const out = (h, s, L, a = p.a, hex = p.hex) => format(hslToRgb(h, s, clamp(L, 0, 1)), a, hex);
+  const { out, R } = tools(p);
   const accent = isAccent(hsl);
+  const magenta = (L = 0.46) => out(H.magenta, 0.78, L);
 
-  // Soft shadows: neutral ones are softened and tinted cobalt; coloured glows become a soft
-  // icy-cyan glow.
   if (role === 'shadow') {
-    if (accent) return { value: out(P.ice.h, 0.8, 0.6, p.a * 0.38, false), lime: false };
-    return { value: out(P.cobalt.h, 0.5, Math.min(l, 0.1), p.a * 0.65, false), lime: false };
+    if (accent) return R(out(H.magenta, 0.8, 0.52, p.a * 0.3, false));
+    return R(out(H.slate, 0.4, 0.18, p.a * 0.42, false));
   }
 
-  // Translucent neutral overlays (white veils, black scrims, hairlines) keep working because the
-  // light/dark rhythm of each section is preserved. Tinted dark scrims are pulled to deep cobalt.
   if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
-    if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02)
-      return { value: out(P.deep.h, P.deep.s, 0.08 + l * 0.36), lime: false };
-    return { value: tok, lime: false };
+    if (role === 'bg' || role === 'grad') {
+      if (l < 0.5) return R(out(H.ink, 0.2, 0.985, p.a, false));                  // dark scrim -> white veil
+      if (p.a >= 0.5) return R(out(H.ink, 0.2, 0.985, p.a, false));              // light panel stays light
+      return R(out(H.slate, 0.35, 0.22, Math.min(1, p.a * 0.75), false));        // faint highlight -> faint slate tint
+    }
+    if (role === 'border' && l >= 0.5) return R(out(H.slate, 0.3, 0.2, Math.min(1, p.a * 1.3), false));
+    return R(p.orig);
   }
-
-  const deep = L => out(P.deep.h, P.deep.s, L);                      // dark surfaces
-  const frost = L => out(P.frost.h, P.frost.s, L);                   // frosted light surfaces
-  const cobalt = (L, s = P.cobalt.s) => out(P.cobalt.h, s, L);       // deep cobalt accents
-  const ice = (L, s = P.ice.s) => out(P.ice.h, s, L);                // icy cyan
-  const silver = (L, s = P.silver.s) => out(P.silver.h, s, L);       // pale silver
 
   switch (role) {
     case 'grad': {
-      // Subtle gradients: dark washes deepen into cobalt night, bright glows become a soft icy
-      // haze, pale stops a glacial tint.
-      if (!accent) return mapColor(tok, 'bg');
-      if (l > 0.8) return { value: ice(0.93, 0.55), lime: false };
-      if (l < 0.4) return { value: out(P.cobalt.h, 0.6, 0.06 + l * 0.36), lime: false };
+      if (!accent) return mapDay(p, hsl, 'bg');
+      if (l > 0.8) return R(out(H.blush, 0.8, 0.955));
+      if (l < 0.4) return R(out(H.slate, 0.35, 0.95 - l * 0.12));
       const a = p.a >= 0.85 ? p.a : p.a * 0.3;
-      return { value: out(P.ice.h, 0.75, 0.62, a, false), lime: false };
+      return R(out(H.magenta, 0.78, 0.52, a, false));
     }
     case 'bg': {
-      if (accent && l > 0.8) return { value: ice(0.93, 0.55), lime: false };
-      if (accent && l < 0.25) return { value: deep(0.08 + l * 0.36), lime: false };
-      if (accent && l < 0.42) return { value: cobalt(0.3 + (l - 0.3) * 0.3, 0.45), lime: false };
-      if (accent) return { value: cobalt(0.46 + (l - 0.5) * 0.08), lime: p.a >= 0.85 };
-      if (l >= 0.5) return { value: frost(0.976 - (1 - l) * 0.45), lime: false };
-      return { value: deep(0.08 + l * 0.36), lime: false };
+      if (accent && l > 0.8) return R(out(H.blush, 0.8, 0.955));
+      if (accent && l < 0.25) return R(out(H.slate, 0.3, 0.955 - l * 0.2));
+      if (accent && l < 0.42) return { value: out(H.slate, 0.37, 0.3), lime: p.a >= 0.85 };   // #305868
+      if (accent) return { value: magenta(0.47 + (l - 0.5) * 0.08), lime: p.a >= 0.85 };
+      if (l < 0.5) return R(out(H.ink, 0.2, 0.945 + Math.min(l, 0.2) * 0.27));
+      return R(out(H.ink, 0.15, 0.975 + (l - 0.5) * 0.04));
     }
     case 'border': {
-      if (accent) return { value: ice(clamp(0.7 + (l - 0.45) * 0.2, 0.64, 0.8), 0.5), lime: false };
-      if (l >= 0.5) return { value: silver(0.86 + (l - 0.86) * 0.5), lime: false };
-      return { value: out(P.deep.h, 0.3, 0.2 + l * 0.4), lime: false };
+      if (accent) return R(out(H.magenta, 0.72, clamp(0.58 + (l - 0.45) * 0.2, 0.52, 0.68)));
+      if (l < 0.5) return R(out(H.ink, 0.15, 0.87 - l * 0.15));
+      return R(out(H.ink, 0.12, 0.86 + (l - 0.86) * 0.5));
     }
     default: { // text
-      if (accent && l > 0.8) return { value: ice(0.86, 0.6), lime: false };
-      if (accent && l < 0.4) return { value: cobalt(0.42, 0.62), lime: false };
-      if (accent) return { value: ice(0.66), lime: false };
-      if (l < 0.45) return { value: out(P.deep.h, 0.4, 0.12 + l * 0.5), lime: false };
-      if (l < 0.6) return { value: silver(l, 0.1), lime: false };
-      return { value: out(P.frost.h, 0.25, 0.62 + (l - 0.6) * 0.88), lime: false };
+      if (accent && l < 0.4) return R(out(H.magenta, 0.8, 0.36));
+      if (accent) return R(magenta(0.45));
+      if (l < 0.45) return R(out(H.ink, 0.38, 0.12 + l * 0.5));
+      if (l < 0.6) return R(out(H.ink, 0.12, 0.44));
+      return R(out(H.ink, 0.35, 0.1 + (1 - l) * 0.95));
     }
   }
 }
+
+// Night: deep charcoal grounds, raised slate-charcoal panels, soft white text, blush accents.
+function mapNight(p, hsl, role) {
+  const { l } = hsl;
+  const { out, R } = tools(p);
+  const accent = isAccent(hsl);
+  const magenta = (L = 0.48) => out(H.magenta, 0.78, L);
+  const pink = (L = 0.78, s = 1) => out(H.pink, s, L);
+
+  if (role === 'shadow') {
+    if (accent) return R(out(H.magenta, 0.8, 0.52, p.a * 0.45, false));
+    return R(out(H.ink, 0.4, Math.min(l, 0.04), Math.min(1, p.a * 0.95), false));
+  }
+
+  // Translucent neutral overlays: dark ones keep working on dark grounds; light veils become
+  // charcoal veils and dark hairlines faint light ones.
+  if (!accent && p.a < 0.9 && role !== 'text' && role !== 'var') {
+    if ((role === 'bg' || role === 'grad') && l < 0.3 && hsl.c > 0.02) return R(out(H.ink, 0.3, 0.05 + l * 0.3));
+    if ((role === 'bg' || role === 'grad') && l >= 0.5 && p.a >= 0.5) return R(out(H.ink, 0.22, 0.085 + (l - 0.5) * 0.2, p.a, false));
+    if (role === 'border' && l < 0.5) return R(out(H.ink, 0.25, 0.9, p.a * 0.9, false));
+    return R(p.orig);
+  }
+
+  switch (role) {
+    case 'grad': {
+      if (!accent) return mapNight(p, hsl, 'bg');
+      if (l > 0.8) return R(out(H.blush, 0.35, 0.17));
+      if (l < 0.4) return R(out(H.ink, 0.35, 0.05 + l * 0.3));
+      const a = p.a >= 0.85 ? p.a : p.a * 0.3;
+      return R(out(H.magenta, 0.78, 0.52, a, false));
+    }
+    case 'bg': {
+      if (accent && l > 0.8) return R(out(H.blush, 0.35, 0.17));
+      if (accent && l < 0.25) return R(out(H.ink, 0.3, 0.05 + l * 0.3));
+      if (accent && l < 0.42) return { value: out(H.slate, 0.37, 0.24), lime: p.a >= 0.85 };
+      if (accent) return { value: magenta(0.47 + (l - 0.5) * 0.08), lime: p.a >= 0.85 };
+      if (l >= 0.5) return R(out(H.ink, 0.22, 0.085 + (l - 0.5) * 0.2));
+      return R(out(H.ink, 0.3, 0.05 + l * 0.3));
+    }
+    case 'border': {
+      if (accent) return R(pink(0.7, 0.85));
+      if (l >= 0.5) return R(out(H.ink, 0.15, l > 0.97 ? 0.7 : 0.26 + (l - 0.5) * 0.2));
+      return R(out(H.ink, 0.2, 0.16 + l * 0.3));
+    }
+    default: { // text
+      if (accent && l > 0.8) return R(pink(0.88));
+      if (accent && l < 0.4) return R(pink(0.74));
+      if (accent) return R(pink(0.78));
+      if (l < 0.45) return R(out(H.ink, 0.2, 0.93 - l * 0.35));
+      if (l < 0.6) return R(out(H.ink, 0.1, 0.7));
+      return R(out(H.ink, 0.2, 0.62 + (l - 0.6) * 0.88));
+    }
+  }
+}
+
+// Logos forced white for dark grounds (filter: brightness(0) invert(1)) follow the mode: white at
+// night, near-black slate by day (--gx-logo-invert is set in theme.css).
+const LOGO_RE = /brightness\(0\)(\s*)invert\(1\)/g;
+const LOGO_TO = 'brightness(0)$1invert(var(--gx-logo-invert, 1))';
+
+// Day/Night value pairs -> custom properties. Reset for every build.
+let pairs = new Map();
+function pairVar(day, night) {
+  const k = day + '|' + night;
+  let n = pairs.get(k);
+  if (n === undefined) { n = pairs.size.toString(36); pairs.set(k, n); }
+  return `var(--gx${n})`;
+}
+
+/** Day and Night values for one colour and role: { day, night, lime }. */
+export function mapBoth(tok, role) {
+  const p = parse(tok);
+  if ([p.r, p.g, p.b, p.a].some(Number.isNaN)) return { day: tok, night: tok, lime: false };
+  const hsl = rgbToHsl(p.r, p.g, p.b);
+  if (p.a === 0 || isRed(hsl)) return { day: tok, night: tok, lime: false };
+  p.orig = tok;
+  const d = mapMode(p, hsl, role, 'day'), n = mapMode(p, hsl, role, 'night');
+  return { day: d.value, night: n.value, lime: d.lime };
+}
+
+/**
+ * Map one colour for a role. Returns { value, lime }. The value is a literal when Day and Night
+ * agree, otherwise a var(--gxN) reference into the generated palette.
+ */
+export function mapColor(tok, role) {
+  const m = mapBoth(tok, role);
+  return { value: m.day === m.night ? m.day : pairVar(m.day, m.night), lime: m.lime };
+}
+
+// A JS expression that picks the Day or Night value when the script runs (canvas colours cannot
+// resolve var()). Animated canvases redraw every frame, so they follow a mode switch live.
+const NIGHT_EXPR = `document.documentElement.getAttribute('data-theme')==='night'`;
+const modeExpr = (day, night) => `(${NIGHT_EXPR}?${JSON.stringify(night)}:${JSON.stringify(day)})`;
 
 // ---------------------------------------------------------------- CSS rewriting
 const COLOR_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|rgba?\(\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*[,\s]\s*[\d.]+%?\s*(?:[,/]\s*[\d.]+%?\s*)?\)|(?<![\w-])(?:white|black)(?![\w-])/gi;
@@ -182,12 +278,27 @@ function mapValue(value, role, prop) {
 export function createTheme() {
   const colorVars = new Set();   // --x defined with a colour (role 'var')
   const limeVars = new Set();    // --x whose background alias is solid lime
+  const aliases = new Map();     // --x defined as var(--y) (resolved once collection is done)
+  const ALIAS_RE = /^\s*var\(\s*(--[\w-]+)\s*\)\s*$/;
+  let resolved = false;
+  function resolveAliases() {
+    if (resolved) return;
+    resolved = true;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const [a, t] of aliases) if (!colorVars.has(a) && colorVars.has(t)) {
+        colorVars.add(a); if (limeVars.has(t)) limeVars.add(a); changed = true;
+      }
+    }
+  }
 
   const DECL_RE = /(^|[{;\s"'])(--[\w-]+|-?[a-zA-Z][\w-]*)(\s*:\s*)([^;{}"']+?)(?=\s*(?:!important\s*)?[;}"']|\s*$)/g;
 
   function collect(text) {
     for (const m of text.matchAll(DECL_RE)) {
       const [, , prop, , value] = m;
+      const al = prop.startsWith('--') && roleOf(prop) === 'var' && value.match(ALIAS_RE);
+      if (al) aliases.set(prop, al[1]);
       if (prop.startsWith('--') && roleOf(prop) === 'var' && COLOR_RE.test(value)) {
         colorVars.add(prop);
         COLOR_RE.lastIndex = 0;
@@ -200,6 +311,7 @@ export function createTheme() {
 
   // Rewrites the declarations inside one block body. Returns the new body.
   function rewriteBody(body) {
+    resolveAliases();
     let lime = false;
     const textDecls = [];
     // Gradient-filled headings (background-clip: text) paint letters, so their colours are text.
@@ -210,7 +322,7 @@ export function createTheme() {
       if (clipText && role === 'bg') role = 'text';
       let v = value;
       if (role === 'bg' || role === 'border') {
-        const suffix = role === 'bg' ? '-bg' : '-bd';
+        const suffix = role === 'bg' ? '-gxbg' : '-gxbd';   // distinct from a page's own --x-bg tokens
         v = v.replace(VAR_RE, (vm, name, fb) => {
           if (!colorVars.has(name)) return vm;
           if (role === 'bg' && limeVars.has(name) && !/gradient\(/i.test(v)) lime = true;
@@ -218,10 +330,13 @@ export function createTheme() {
         });
       }
       if (role === 'var') {
+        const al = v.match(ALIAS_RE);
+        if (al && colorVars.has(al[1]) && colorVars.has(prop))
+          return `${lead}${prop}${sep}${v};${prop}-gxbg:var(${al[1]}-gxbg, var(${al[1]}));${prop}-gxbd:var(${al[1]}-gxbd, var(${al[1]}))`;
         if (!COLOR_RE.test(v)) { COLOR_RE.lastIndex = 0; return all; }
         COLOR_RE.lastIndex = 0;
         const t = mapValue(v, 'text', prop).out, b = mapValue(v, 'bg', prop).out, d = mapValue(v, 'border', prop).out;
-        return `${lead}${prop}${sep}${t};${prop}-bg:${b};${prop}-bd:${d}`;
+        return `${lead}${prop}${sep}${t};${prop}-gxbg:${b};${prop}-gxbd:${d}`;
       }
       const r = mapValue(v, role === 'var' ? 'text' : role, prop);
       if (role === 'bg' && r.lime) lime = true;
@@ -237,6 +352,9 @@ export function createTheme() {
   }
 
   function css(text) {
+    // Logos forced white for dark grounds (filter: brightness(0) invert(1)) follow the mode: white
+    // at night, near-black slate by day (--gx-logo-invert is set in theme.css).
+    text = text.replace(LOGO_RE, LOGO_TO);
     return text.replace(/([^{}]*)\{([^{}]*)\}/g, (all, sel, body) => {
       if (/@font-face|@keyframes/i.test(sel)) return all;
       return `${sel}{${rewriteBody(body)}}`;
@@ -244,7 +362,7 @@ export function createTheme() {
   }
 
   function html(text) {
-    return text
+    return text.replace(LOGO_RE, LOGO_TO)
       .replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (_, a, body, c) => a + css(body) + c)
       .replace(/(<script\b(?![^>]*\bsrc=)(?![^>]*type="application\/(?:ld\+)?json")[^>]*>)([\s\S]*?)(<\/script>)/gi, (_, a, body, c) => a + js(body) + c)
       .replace(/(\sstyle\s*=\s*)(["'])([\s\S]*?)\2/gi, (_, a, q, body) => a + q + rewriteBody(body.replace(/&quot;/g, '\u0001')).replace(/\u0001/g, '&quot;') + q)
@@ -254,15 +372,27 @@ export function createTheme() {
 
   function js(text) {
     // CSS embedded in strings (e.g. 'P .x{color:#fff}') plus standalone colour literals.
-    let out = text.replace(/(['"`])((?:\\.|(?!\1)[^\\\n])*?\{(?:\\.|(?!\1)[^\\\n])*?\})\1/g, (all, q, s) => q + css(s) + q);
+    let out = text.replace(LOGO_RE, LOGO_TO).replace(/(['"`])((?:\\.|(?!\1)[^\\\n])*?\{(?:\\.|(?!\1)[^\\\n])*?\})\1/g, (all, q, s) => q + css(s) + q);
+    // A colour that is an SVG attribute inside a markup string (fill="#fff") resolves var() like
+    // any attribute; one in code position (canvas fillStyle, addColorStop, style.background, ...)
+    // becomes a Day/Night expression; one inside template-literal text keeps the Day value.
     out = out.replace(/(['"`])(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*(?:,\s*[\d.]+\s*)?\))\1/g,
-      (all, q, c) => q + mapColor(c, 'text').value + q);
+      (all, q, c, off, s) => {
+        const m = mapBoth(c, 'text');
+        if (m.day === m.night) return q + m.day + q;
+        const before = s.slice(Math.max(0, off - 24), off);
+        if (/(?:fill|stroke|stop-color|flood-color|lighting-color)\s*=\s*$/i.test(before)) return q + mapColor(c, 'text').value + q;
+        if (q === '`' || !/[(,=:?[{]\s*$|return\s+$/.test(before)) return q + m.day + q;
+        return modeExpr(m.day, m.night);
+      });
     // Bare 'r,g,b' strings used to build canvas colours ('rgba(' + TEAL + ',.5)'); accents only.
-    out = out.replace(/(['"])(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\1/g, (all, q, r, g, b) => {
+    out = out.replace(/(['"])(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\1/g, (all, q, r, g, b, off, s) => {
       const c = `rgb(${r},${g},${b})`, p = parse(c), hsl = rgbToHsl(p.r, p.g, p.b);
       if (!isAccent(hsl) || isRed(hsl)) return all;
-      const m = parse(mapColor(c, 'text').value);
-      return q + [m.r, m.g, m.b].map(v => Math.round(v * 255)).join(',') + q;
+      const m = mapBoth(c, 'text');
+      const trip = v => { const x = parse(v); return [x.r, x.g, x.b].map(n => Math.round(n * 255)).join(','); };
+      if (m.day === m.night || !/[(,=:?[{]\s*$/.test(s.slice(Math.max(0, off - 12), off))) return q + trip(m.day) + q;
+      return modeExpr(trip(m.day), trip(m.night));
     });
     return out;
   }
@@ -280,6 +410,7 @@ async function* walk(dir) {
 }
 
 export async function themeDist(dist) {
+  pairs = new Map();
   const theme = createTheme();
   const files = [];
   for await (const f of walk(dist)) {
@@ -297,5 +428,15 @@ export async function themeDist(dist) {
     const out = ext === '.css' ? theme.css(t) : ext === '.html' ? theme.html(t) : theme.js(t);
     if (out !== t) { changed++; await fs.writeFile(f, out); }
   }));
-  return changed;
+  // Day values on :root (the default), Night values under [data-theme="night"].
+  const day = [], night = [];
+  for (const [k, n] of pairs) {
+    const [d, nv] = k.split('|');
+    day.push(`--gx${n}:${d}`);
+    night.push(`--gx${n}:${nv}`);
+  }
+  await fs.writeFile(path.join(dist, 'styles', 'glocal-palette.css'),
+    '/* Generated by scripts/theme/recolor.mjs: Day / Night values for every remapped colour. */\n' +
+    `:root{${day.join(';')}}\nhtml[data-theme="night"]{${night.join(';')}}\n`);
+  return { changed, vars: pairs.size };
 }

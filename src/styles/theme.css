@@ -1,44 +1,54 @@
 /*
- * Arctic Glacier theme layer: icy cyan, frosted white, pale silver and deep cobalt.
+ * Glocal AI theme layer: Glocal RPO magenta, slate teal, crimson and blush, in Day and Night modes.
  * Loaded after every other stylesheet. Colours across the site are remapped at build time
- * (scripts/theme/recolor.mjs); this file adds soft glass-like surfaces, subtle gradients and
- * gentle floating animations.
- * Visual styling only: nothing here changes structure, content, spacing, size or components.
+ * (scripts/theme/recolor.mjs) into /styles/glocal-palette.css, which holds a Day and a Night value
+ * for each; <html data-theme="day|night"> picks one. This file keeps the existing finishing
+ * touches (button sheen, glass cards, gentle floats, reveals) in the Glocal palette and styles the
+ * Day/Night toggle. Visual styling only: no structure, spacing, size or component changes.
  */
 :root {
-  --ag-frost: #f3f8fb;
-  --ag-ice: #6fd9ec;
-  --ag-ice-pale: #c6eef6;
-  --ag-silver: #d6dbe1;
-  --ag-cobalt: #2147c2;
-  --ag-cobalt-deep: #1a3796;
-  --ag-night: #0c1838;
-  /* subtle gradient finish on cobalt surfaces: a frosted top easing into deeper cobalt */
-  --ag-tone: linear-gradient(180deg, rgba(220, 244, 252, .22) 0%, rgba(220, 244, 252, 0) 55%, rgba(8, 20, 60, .18) 100%);
-  --ag-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(235, 250, 255, .4) 50%, transparent 60%, transparent 100%);
-  --ag-glow: 0 0 0 1px rgba(111, 217, 236, .35), 0 10px 28px -12px rgba(33, 71, 194, .55), 0 0 30px -14px rgba(111, 217, 236, .5);
-  --ag-glow-soft: 0 0 0 1px rgba(111, 217, 236, .22), 0 6px 18px -12px rgba(33, 71, 194, .4);
-  --ag-ease: cubic-bezier(.25, .7, .25, 1);
+  --gx-magenta: #d91b5c;
+  --gx-magenta-lift: #f0457f;
+  --gx-crimson: #a70f41;
+  --gx-pink: #ff8fab;
+  --gx-blush: #ffc2d1;
+  --gx-slate: #305868;
+  --gx-slate-deep: #1d3a46;
+  --gx-ink: #13282f;
+  /* subtle gradient finish on magenta surfaces: a blush top easing into deeper crimson */
+  --gx-tone: linear-gradient(180deg, rgba(255, 194, 209, .22) 0%, rgba(255, 194, 209, 0) 55%, rgba(110, 8, 42, .2) 100%);
+  --gx-sheen: linear-gradient(115deg, transparent 0%, transparent 40%, rgba(255, 236, 242, .42) 50%, transparent 60%, transparent 100%);
+  --gx-glow: 0 0 0 1px rgba(255, 143, 171, .35), 0 10px 28px -12px rgba(217, 27, 92, .55), 0 0 30px -14px rgba(255, 143, 171, .5);
+  --gx-glow-soft: 0 0 0 1px rgba(255, 143, 171, .22), 0 6px 18px -12px rgba(217, 27, 92, .4);
+  --gx-ease: cubic-bezier(.25, .7, .25, 1);
+  --gx-thumb: linear-gradient(180deg, #ffc2d1, #7a9aa6);
+  --gx-logo-invert: .18;          /* white-forced client logos read as dark slate by day */
+  color-scheme: light;
 }
-
-::selection { background: var(--ag-ice); color: var(--ag-night); }
+html[data-theme="night"] {
+  --gx-thumb: linear-gradient(180deg, #8a3c58, #3a5763);
+  --gx-logo-invert: 1;
+  color-scheme: dark;
+}
+::selection { background: var(--gx-pink); color: var(--gx-ink); }
 
 /* Scrollbar */
-html { scrollbar-color: #9fb3c8 transparent; }
+html { scrollbar-color: #8fa9b3 transparent; }
+html[data-theme="night"] { scrollbar-color: #4b6874 transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--ag-ice-pale), #8fa6c4); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: var(--gx-thumb); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
 
-:focus-visible { outline-color: var(--ag-ice) !important; }
+:focus-visible { outline-color: var(--gx-pink) !important; }
 
 /* ---------------------------------------------------------------- links */
-a { transition: color .3s var(--ag-ease), opacity .3s var(--ag-ease), background-size .45s var(--ag-ease); }
+a { transition: color .3s var(--gx-ease), opacity .3s var(--gx-ease), background-size .45s var(--gx-ease); }
 
-/* A fine cobalt-to-ice rule draws in under inline text links */
+/* A fine magenta-to-blush rule draws in under inline text links */
 .elementor-widget-text-editor p a,
 .elementor-widget-theme-post-content p a,
 .elementor-widget-theme-post-content li a {
-  background-image: linear-gradient(90deg, var(--ag-cobalt), var(--ag-ice));
+  background-image: linear-gradient(90deg, var(--gx-magenta), var(--gx-pink));
   background-repeat: no-repeat;
   background-position: 0 100%;
   background-size: 0% 1px;
@@ -51,7 +61,7 @@ a { transition: color .3s var(--ag-ease), opacity .3s var(--ag-ease), background
 .mega-menu-link:hover,
 .elementor-icon-list-item a:hover,
 .elementor-location-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover,
-footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--ag-ice) !important; }
+footer a:not([class*="btn"]):not([class*="cta"]):not(.elementor-button):hover { color: var(--gx-magenta-lift) !important; }
 
 /* ---------------------------------------------------------------- buttons */
 .elementor-button,
@@ -62,22 +72,22 @@ input[type="submit"],
 input[type="button"],
 a[class*="btn"], button[class*="btn"], a[class*="cta"], a.hcta, a.buttoncta {
   transition:
-    background-color .35s var(--ag-ease),
-    background-position .9s var(--ag-ease),
-    border-color .35s var(--ag-ease),
-    color .35s var(--ag-ease),
-    box-shadow .4s var(--ag-ease),
-    transform .35s var(--ag-ease) !important;
+    background-color .35s var(--gx-ease),
+    background-position .9s var(--gx-ease),
+    border-color .35s var(--gx-ease),
+    color .35s var(--gx-ease),
+    box-shadow .4s var(--gx-ease),
+    transform .35s var(--gx-ease) !important;
 }
 
-/* Subtle gradient finish with a frosty sheen that glides across on hover. Layered as background
-   images so no pseudo-element (several components already use them) is touched. */
+/* Subtle gradient finish with a soft blush sheen that glides across on hover. Layered as
+   background images so no pseudo-element (several components already use them) is touched. */
 .elementor-button,
 .hs-button,
 input[type="submit"],
 [class*="btn--primary"], [class*="btn--cta"], .btn-primary, .btn-p, .btn-g,
 .hw-cta__btn, .hwca-btn, .hwca-cta__btn, .hwpe-cta-btn, .exad-call-to-action-primary-btn, .buttoncta, .hcta, .gj-cta {
-  background-image: var(--ag-sheen), var(--ag-tone);
+  background-image: var(--gx-sheen), var(--gx-tone);
   background-repeat: no-repeat;
   background-size: 250% 100%, 100% 100%;
   background-position: 160% 0, 0 0;
@@ -89,120 +99,381 @@ input[type="submit"]:hover,
 .hw-cta__btn:hover, .hwca-btn:hover, .hwca-cta__btn:hover, .hwpe-cta-btn:hover,
 .exad-call-to-action-primary-btn:hover, .buttoncta:hover, .hcta:hover, .gj-cta:hover {
   background-position: -60% 0, 0 0;
-  box-shadow: var(--ag-glow) !important;
+  box-shadow: var(--gx-glow) !important;
   transform: translateY(-1px);
 }
 .elementor-button:active,
 .hs-button:active,
-input[type="submit"]:active { transform: translateY(0); box-shadow: var(--ag-glow-soft) !important; }
+input[type="submit"]:active { transform: translateY(0); box-shadow: var(--gx-glow-soft) !important; }
 
-/* ghost / outline buttons take an icy edge */
+/* ghost / outline buttons take a blush edge */
 [class*="btn--ghost"]:hover, .btn-outline:hover, .btn-ghost:hover {
-  border-color: var(--ag-ice) !important;
-  box-shadow: var(--ag-glow-soft) !important;
+  border-color: var(--gx-pink) !important;
+  box-shadow: var(--gx-glow-soft) !important;
 }
 
 /* header buttons (the nav resets box-shadow and background on every link with an id selector) */
 #hwnav a.hw-btn {
-  transition: gap .2s var(--ag-ease), transform .35s var(--ag-ease), box-shadow .4s var(--ag-ease),
-    border-color .35s var(--ag-ease), background-color .35s var(--ag-ease), background-position .9s var(--ag-ease) !important;
+  transition: gap .2s var(--gx-ease), transform .35s var(--gx-ease), box-shadow .4s var(--gx-ease),
+    border-color .35s var(--gx-ease), background-color .35s var(--gx-ease), background-position .9s var(--gx-ease) !important;
 }
 #hwnav a.hw-btn--cta {
-  background-image: var(--ag-sheen), var(--ag-tone) !important;
+  background-image: var(--gx-sheen), var(--gx-tone) !important;
   background-repeat: no-repeat !important;
   background-size: 250% 100%, 100% 100% !important;
   background-position: 160% 0, 0 0 !important;
 }
 #hwnav a.hw-btn--cta:hover, #hwnav a.hw-btn--cta:focus-visible {
   background-position: -60% 0, 0 0 !important;
-  box-shadow: var(--ag-glow) !important;
+  box-shadow: var(--gx-glow) !important;
 }
 #hwnav a.hw-btn--ghost:hover, #hwnav a.hw-btn--ghost:focus-visible {
-  border-color: rgba(111, 217, 236, .7) !important;
-  box-shadow: var(--ag-glow-soft) !important;
+  border-color: rgba(255, 143, 171, .7) !important;
+  box-shadow: var(--gx-glow-soft) !important;
 }
 
 /* Arrow icons inside buttons glide forward on hover */
 .elementor-button .elementor-button-icon,
-.elementor-button svg { transition: transform .4s var(--ag-ease); }
+.elementor-button svg { transition: transform .4s var(--gx-ease); }
 .elementor-button:hover .elementor-button-icon,
 .elementor-button:hover .elementor-align-icon-right svg { transform: translateX(3px); }
 
 /* ---------------------------------------------------------------- glass surfaces
- * Cards frost whatever sits behind them (the section washes, network lines and glows). The blur
+ * Cards soften whatever sits behind them (section washes, network lines and glows). The blur
  * only affects what is painted behind the card, never its size or position. */
 .e-con.e-child[class*="card"],
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body) {
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
-  backdrop-filter: blur(12px) saturate(1.25);
-  transition: box-shadow .5s var(--ag-ease), border-color .5s var(--ag-ease);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  transition: box-shadow .5s var(--gx-ease), border-color .5s var(--gx-ease);
 }
 .e-con.e-child[class*="card"]:hover,
 [class*="card"]:where(article, a, div):not([class*="cards"]):not(body):hover {
-  box-shadow: inset 0 1px 0 rgba(235, 250, 255, .22), 0 0 0 1px rgba(111, 217, 236, .3), 0 16px 40px -20px rgba(33, 71, 194, .45);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 242, .2), 0 0 0 1px rgba(255, 143, 171, .3), 0 16px 40px -20px rgba(217, 27, 92, .42);
 }
 
 input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
 select, textarea {
-  transition: border-color .3s var(--ag-ease), box-shadow .3s var(--ag-ease);
+  transition: border-color .3s var(--gx-ease), box-shadow .3s var(--gx-ease);
 }
 input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:focus {
-  border-color: var(--ag-ice) !important;
-  box-shadow: 0 0 0 3px rgba(111, 217, 236, .22) !important;
+  border-color: var(--gx-pink) !important;
+  box-shadow: 0 0 0 3px rgba(255, 143, 171, .25) !important;
 }
 
 /* ---------------------------------------------------------------- decorative media
- * The atmospheric hero video cools to a glacial cobalt; the infinity artwork becomes icy cyan.
+ * The atmospheric background video becomes a pale slate haze by day (its dark field is inverted
+ * so the page stays light) and deep slate teal at night; the infinity artwork becomes magenta.
  * Photos, logos and screenshots are left untouched. */
 .hwh-hero-mesh video,
 .e-background-video__media,
 .elementor-background-video-hosted {
-  filter: hue-rotate(-12deg) saturate(.85) brightness(.55) contrast(1.06) !important;
+  filter: invert(1) hue-rotate(194deg) saturate(.55) brightness(1.04) contrast(.9) !important;
+  transition: filter .5s var(--gx-ease);
 }
+html[data-theme="night"] .hwh-hero-mesh video,
+html[data-theme="night"] .e-background-video__media,
+html[data-theme="night"] .elementor-background-video-hosted {
+  filter: hue-rotate(14deg) saturate(.45) brightness(.42) contrast(1.08) !important;
+}
+/* infinity artwork (shown only if the particle globe below cannot start): by day its black field
+   is inverted to a light one, with the hue turned so the ribbon still reads Glocal magenta */
 .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
-  filter: hue-rotate(-28deg) saturate(.9) brightness(1.18) drop-shadow(0 0 26px rgba(111, 217, 236, .28));
+  filter: invert(1) hue-rotate(338deg) saturate(1.15) contrast(1.05) drop-shadow(0 0 22px rgba(217, 27, 92, .16));
+  mix-blend-mode: multiply;
 }
+html[data-theme="night"] .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] {
+  filter: hue-rotate(158deg) saturate(1.05) brightness(1.08) drop-shadow(0 0 26px rgba(217, 27, 92, .28));
+  mix-blend-mode: normal;
+}
+
+/* ---------------------------------------------------------------- Glocal AI particle infinity
+ * Rebuilds the infinity artwork as live particles (theme.js). The artwork stays in the flow, invisible, so the box
+ * keeps its exact size; the canvas overlays it with a little bleed for scattered particles. Shown
+ * only once the script has started (.gx-globe-on), so without JS the artwork remains. */
+.hwh.hwh.hwh .hwh-pos-media.gx-globe-on img[src*="/infinite.png"] { opacity: 0 !important; animation: none !important; }
+.gx-globe {
+  position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; z-index: 2;
+  cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+}
+.gx-globe:active { cursor: grabbing; }
+.gx-globe-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.gx-globe-ui button {
+  pointer-events: auto; font: 600 11px/1 'Open Sans', Arial, sans-serif; letter-spacing: .02em;
+  color: #305868; background: rgba(255, 255, 255, .78); border: 1px solid rgba(48, 88, 104, .18);
+  border-radius: 6px; cursor: pointer; padding: 0; margin: 0; box-shadow: 0 4px 14px -8px rgba(48, 88, 104, .45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: color .25s var(--gx-ease), border-color .25s var(--gx-ease), background-color .25s var(--gx-ease), opacity .35s var(--gx-ease);
+}
+html[data-theme="night"] .gx-globe-ui button { color: #f3f6f7; background: rgba(20, 30, 36, .72); border-color: rgba(255, 255, 255, .12); box-shadow: none; }
+/* the site's global button:hover / :focus fill must not paint these controls */
+.gx-globe-ui button, .gx-globe-ui button:hover, .gx-globe-ui button:focus, .gx-globe-ui button:active { background-color: rgba(255, 255, 255, .78) !important; background-image: none !important; text-transform: none !important; }
+html[data-theme="night"] .gx-globe-ui button, html[data-theme="night"] .gx-globe-ui button:hover,
+html[data-theme="night"] .gx-globe-ui button:focus, html[data-theme="night"] .gx-globe-ui button:active { background-color: rgba(20, 30, 36, .72) !important; }
+.gx-globe-ui button:hover, .gx-globe-ui button:focus-visible { color: #d91b5c !important; border-color: rgba(217, 27, 92, .55) !important; }
+html[data-theme="night"] .gx-globe-ui button:hover, html[data-theme="night"] .gx-globe-ui button:focus-visible { color: #ff8fab !important; border-color: rgba(255, 143, 171, .6) !important; }
+.gx-globe-ui button:not(:hover):not(:focus-visible) { color: #305868; }
+html[data-theme="night"] .gx-globe-ui button:not(:hover):not(:focus-visible) { color: #f3f6f7; }
+.gx-globe-mode { position: absolute; left: 0; bottom: 0; padding: 7px 10px !important; }
+.gx-globe-mode[aria-pressed="true"] { color: #d91b5c !important; }
+html[data-theme="night"] .gx-globe-mode[aria-pressed="true"] { color: #ff8fab !important; }
+.gx-globe-zoom { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; }
+.gx-globe-zoom button { width: 30px; height: 30px; font-size: 15px !important; line-height: 28px !important; text-align: center; }
+/* controls rest quietly until the globe is hovered or focused (always shown on touch screens) */
+@media (hover: hover) {
+  .gx-globe-ui button { opacity: .45; }
+  .hwh-pos-media:hover .gx-globe-ui button, .gx-globe-ui button:focus-visible { opacity: 1; }
+}
+
+/* Glocal AI logos: each placement shows the ink that suits the current mode (same box, so
+   nothing moves). Day pages are light throughout, Night pages dark. */
+html:not([data-theme="night"]) #hwnav .hw-logo img { content: url(/assets/glocal/glocal-ai-logo-header-day.svg); }
+html:not([data-theme="night"]) img[src*="/2026/04/HatchWorks-AIor.svg"] { content: url(/assets/glocal/HatchWorks-AIor-day.svg); }
+html:not([data-theme="night"]) img[src*="/2024/07/HatchWorks-AI.svg"] { content: url(/assets/glocal/HatchWorks-AI-day.svg); }
+html:not([data-theme="night"]) img[src*="/2022/10/hatchworks-white-logo.png"] { content: url(/assets/glocal/hatchworks-white-logo-day.png); }
+html:not([data-theme="night"]) img[src*="/2022/10/hatchworks-white-logo-300x48.png"] { content: url(/assets/glocal/hatchworks-white-logo-300x48-day.png); }
+/* white artwork marks drawn for dark grounds read as slate by day */
+html:not([data-theme="night"]) .hwh-gendd-mark img { filter: brightness(0) invert(.18); }
+html[data-theme="night"] img[src*="/2024/06/HatchworksAI.svg"] { content: url(/assets/glocal/HatchworksAI-night.svg); }
+html[data-theme="night"] img[src*="/2024/11/HWAI-LABS.svg"] { content: url(/assets/glocal/HWAI-LABS-night.svg); }
 
 /* ---------------------------------------------------------------- gentle floating
  * Uses the independent `translate` property, which stacks with any transform a component
  * already applies (parallax, hover), so nothing is displaced from its place in the layout. */
-@keyframes ag-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-@keyframes ag-float-sm { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-.hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] { animation: ag-float 7s ease-in-out infinite; }
+@keyframes gx-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes gx-float-sm { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"] { animation: gx-float 7s ease-in-out infinite; }
 .elementor-widget-icon-box .elementor-icon,
-.elementor-widget-icon .elementor-icon { animation: ag-float-sm 6s ease-in-out infinite; }
+.elementor-widget-icon .elementor-icon { animation: gx-float-sm 6s ease-in-out infinite; }
 .elementor-widget-icon-box:nth-child(2n) .elementor-icon,
 .elementor-widget-icon:nth-child(2n) .elementor-icon { animation-delay: -2s; }
 .elementor-widget-icon-box:nth-child(3n) .elementor-icon,
 .elementor-widget-icon:nth-child(3n) .elementor-icon { animation-delay: -4s; }
 
 /* ---------------------------------------------------------------- component touch-ups */
-/* Footer CTA tabs: the active label sits on the cobalt glider */
-.hwf.hwf.hwf .hwf-tab.is-active { color: var(--ag-frost); }
-/* Featured testimonial card: cobalt into night with a faint icy light in the corner */
+/* Footer CTA tabs: the active label sits on the magenta glider */
+.hwf.hwf.hwf .hwf-tab.is-active { color: #fff; }
+/* Featured testimonial card: magenta into crimson and deep slate, a faint blush light in the corner */
 .hwh.hwh.hwh .hwh-mcard--accent,
 .hwh.hwh.hwh .hwh-mcard--accent:hover {
   background:
-    radial-gradient(120% 90% at 0% 0%, rgba(111, 217, 236, .22) 0%, rgba(111, 217, 236, 0) 55%),
-    linear-gradient(150deg, #2147c2 0%, #17307f 55%, #0c1838 100%);
-  border-color: rgba(198, 238, 246, .3);
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 143, 171, .22) 0%, rgba(255, 143, 171, 0) 55%),
+    linear-gradient(150deg, #d91b5c 0%, #8e1040 55%, #1d3a46 100%);
+  border-color: rgba(255, 194, 209, .3);
 }
-.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--ag-glow); }
+.hwh.hwh.hwh .hwh-mcard--accent:hover { box-shadow: var(--gx-glow); }
 
-/* Header: a thin line of icy light drifts slowly along the bottom edge */
+/* Header: a thin line of blush light drifts slowly along the bottom edge */
 #hwnav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent 0%, rgba(111, 217, 236, 0) 30%, rgba(198, 238, 246, .8) 50%, rgba(111, 217, 236, 0) 70%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(217, 27, 92, 0) 30%, rgba(255, 143, 171, .8) 50%, rgba(217, 27, 92, 0) 70%, transparent 100%);
   background-size: 200% 100%;
-  animation: ag-glint 11s linear infinite;
+  animation: gx-glint 11s linear infinite;
 }
-@keyframes ag-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes gx-glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+/* ---------------------------------------------------------------- Day / Night toggle (header)
+ * Same 44px footprint and outline as the menu button beside it. The header's reset rules use an
+ * id selector, so these do too. */
+#hwnav .gx-mode {
+  flex: none; position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; overflow: hidden;
+  border: 1px solid rgba(48, 88, 104, .22) !important; border-radius: 6px !important;
+  color: #305868; transition: border-color .3s var(--gx-ease), background-color .3s var(--gx-ease), box-shadow .3s var(--gx-ease), color .3s var(--gx-ease);
+}
+html[data-theme="night"] #hwnav .gx-mode { border-color: rgba(255, 255, 255, .14) !important; color: #fff; }
+#hwnav .gx-mode:hover, #hwnav .gx-mode:focus-visible {
+  border-color: rgba(217, 27, 92, .6) !important;
+  background-color: rgba(217, 27, 92, .06) !important;
+  box-shadow: var(--gx-glow-soft) !important;
+}
+html[data-theme="night"] #hwnav .gx-mode:hover, html[data-theme="night"] #hwnav .gx-mode:focus-visible {
+  border-color: rgba(255, 143, 171, .7) !important;
+  background-color: rgba(255, 255, 255, .06) !important;
+}
+#hwnav .gx-mode svg {
+  position: absolute; top: 50%; left: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px;
+  transition: transform .5s var(--gx-ease), opacity .35s var(--gx-ease);
+}
+/* Day shows the moon (switch to night); night shows the sun (switch to day) */
+#hwnav .gx-mode .gx-sun { opacity: 0; transform: rotate(-90deg) scale(.5); color: #ffc2d1; }
+#hwnav .gx-mode .gx-moon { opacity: 1; transform: none; }
+html[data-theme="night"] #hwnav .gx-mode .gx-sun { opacity: 1; transform: none; }
+html[data-theme="night"] #hwnav .gx-mode .gx-moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+@media (max-width: 1159px) {
+  /* menu collapsed: the toggle sits just left of the menu button */
+  #hwnav .gx-mode { margin-left: auto; }
+  #hwnav .gx-mode + .hw-burger { margin-left: 0; }
+}
+
+/* Smooth cross-fade of every colour while the mode changes (class set briefly by theme.js) */
+html.gx-switching,
+html.gx-switching *,
+html.gx-switching *::before,
+html.gx-switching *::after {
+  transition: background-color .5s var(--gx-ease), color .5s var(--gx-ease), border-color .5s var(--gx-ease),
+    fill .5s var(--gx-ease), stroke .5s var(--gx-ease), box-shadow .5s var(--gx-ease), outline-color .5s var(--gx-ease) !important;
+}
+
+/* ---------------------------------------------------------------- testimonial wall (home)
+ * "Proof, in their own words": intro on the left, a wall of cards on the right, rotated 6deg, its
+ * columns drifting alternately up and down (theme.js), faded at the top and bottom. Ported from
+ * the reference layout in Glocal AI colours; cards stay white in both modes. Selectors are prefixed
+ * .hwh.hwh.hwh to outrank the home page's own high-specificity resets. */
+.hwh.hwh.hwh .gx-tw {
+  --gx-tw-bg: #fbeff4; --gx-tw-page: #f7f9fa; --gx-tw-below: rgb(233, 241, 244); --gx-tw-ink: #13282f; --gx-tw-ink-rgb: 19, 40, 47;
+  --gx-tw-title: #13282f; --gx-tw-lead: rgba(19, 40, 47, .64); --gx-tw-note: rgba(19, 40, 47, .76); --gx-tw-trust: rgba(19, 40, 47, .5);
+  position: relative; overflow: hidden; overflow: clip;  /* the tilted wall must never spill into the next section */ color: var(--gx-tw-ink); background: var(--gx-tw-bg); padding: 0; margin: 0;
+  font-family: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw {
+  --gx-tw-bg: #170b12; --gx-tw-page: #0e171b; --gx-tw-below: rgb(19, 32, 39); --gx-tw-title: #fff1f6;
+  --gx-tw-lead: rgba(255, 233, 242, .62); --gx-tw-note: rgba(255, 233, 242, .78); --gx-tw-trust: rgba(255, 233, 242, .48);
+}
+/* fade from the surrounding page into the section and back out */
+.hwh.hwh.hwh .gx-tw::before, .hwh.hwh.hwh .gx-tw::after { content: ""; position: absolute; left: 0; right: 0; pointer-events: none; }
+/* top fade continues the awards section above, which ends in a soft glow on its left half: the
+   colour follows that edge across the width, and a vertical mask fades it into the section */
+.hwh.hwh.hwh .gx-tw::before {
+  top: 0; height: min(320px, 38vh); z-index: 0;
+  background: linear-gradient(90deg, rgb(210, 222, 227) 0%, rgb(202, 216, 221) 10%, rgb(205, 218, 223) 20%, rgb(213, 225, 230) 30%, rgb(222, 232, 235) 40%, rgb(230, 239, 242) 50%, rgb(234, 242, 245) 60%, rgb(234, 242, 245) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .6) 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .6) 45%, transparent 100%);
+}
+/* bottom fade ends in the exact colour of the SOC strip below, so the seam disappears */
+.hwh.hwh.hwh .gx-tw::after {
+  bottom: 0; height: min(300px, 34vh); z-index: 2;
+  background: linear-gradient(0deg, var(--gx-tw-below) 0%, color-mix(in srgb, var(--gx-tw-below) 90%, transparent) 22%, color-mix(in srgb, var(--gx-tw-below) 60%, transparent) 50%, color-mix(in srgb, var(--gx-tw-below) 25%, transparent) 76%, transparent 100%);
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw::before {
+  height: min(440px, 52vh);
+  background: linear-gradient(90deg, rgb(20, 35, 41) 0%, rgb(21, 36, 43) 10%, rgb(21, 35, 42) 20%, rgb(20, 34, 40) 30%, rgb(19, 32, 39) 40%, rgb(17, 30, 36) 50%, rgb(17, 29, 35) 60%, rgb(17, 29, 35) 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .85) 30%, rgba(0, 0, 0, .45) 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .85) 30%, rgba(0, 0, 0, .45) 62%, transparent 100%);
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw::after { height: min(420px, 48vh); }
+/* a soft magenta light behind the wall */
+.hwh.hwh.hwh .gx-tw__stage::before {
+  content: ""; position: absolute; right: -10%; top: 20%; width: 70%; height: 70%; pointer-events: none; z-index: -1;
+  background: radial-gradient(closest-side, rgba(217, 27, 92, .14), rgba(217, 27, 92, 0));
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw__stage::before { background: radial-gradient(closest-side, rgba(217, 27, 92, .26), rgba(217, 27, 92, 0)); }
+
+.hwh.hwh.hwh .gx-tw__stage {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(300px, 5.4fr) 9.6fr; align-items: center;
+  gap: clamp(28px, 3.5vw, 56px); max-width: 1600px; height: 125svh; margin: 0 auto;
+  padding: 84px clamp(16px, 3vw, 40px) 0 clamp(16px, 2vw, 32px);
+}
+.hwh.hwh.hwh .gx-tw__intro { text-align: left; padding-bottom: 32px; position: relative; z-index: 3; }
+.hwh.hwh.hwh .gx-tw__chip {
+  display: inline-block; padding: 7px 16px; border-radius: 999px; background: #fff; color: #d91b5c;
+  font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 1.4;
+  box-shadow: 0 1px 2px rgba(var(--gx-tw-ink-rgb), .08);
+}
+.hwh.hwh.hwh .gx-tw__title {
+  margin: 16px 0 0; padding: 0; color: var(--gx-tw-title); font-family: inherit; font-weight: 800;
+  font-size: clamp(2.3rem, 4vw, 4.25rem); line-height: 1.08; letter-spacing: -.02em; text-transform: none;
+}
+.hwh.hwh.hwh .gx-tw__lead { max-width: 34rem; margin: 20px 0 0; color: var(--gx-tw-lead); font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.65; }
+.hwh.hwh.hwh .gx-tw__rating { display: flex; align-items: center; gap: 10px; margin-top: 26px; text-decoration: none; color: inherit; background: none; }
+.hwh.hwh.hwh .gx-tw__rating .gx-tw-stars { margin: 0; font-size: 1.15rem; }
+.hwh.hwh.hwh .gx-tw__rating-note { color: var(--gx-tw-note); font-size: clamp(.9rem, 1vw, 1.05rem); font-weight: 600; transition: color .25s var(--gx-ease); }
+.hwh.hwh.hwh .gx-tw__rating-note strong { color: inherit; font-weight: 700; }
+.hwh.hwh.hwh .gx-tw__rating:hover .gx-tw__rating-note { color: #d91b5c; }
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw__rating:hover .gx-tw__rating-note { color: #ff8fab; }
+.hwh.hwh.hwh .gx-tw__trust { margin: 10px 0 0; color: var(--gx-tw-trust); font-size: clamp(.85rem, .9vw, .95rem); }
+
+/* the wall */
+.hwh.hwh.hwh .gx-tw__wall {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(22px, 1.8vw, 32px);
+  align-self: stretch; min-height: 0; overflow: hidden; transform: rotate(6deg); transform-origin: 50% center;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 40px), transparent 100%);
+  mask-image: linear-gradient(transparent 0, #000 48px, #000 calc(100% - 40px), transparent 100%);
+}
+.hwh.hwh.hwh .gx-tw__col { min-width: 0; min-height: 0; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.hwh.hwh.hwh .gx-tw__col--down { transform: translateY(-208px); }
+.hwh.hwh.hwh .gx-tw__col.is-dragging { cursor: grabbing; }
+.hwh.hwh.hwh .gx-tw__col img { -webkit-user-drag: none; }
+.hwh.hwh.hwh .gx-tw__track { display: flex; flex-direction: column; will-change: transform; }
+.hwh.hwh.hwh .gx-tw__set { display: flex; flex-direction: column; gap: 16px; padding-bottom: 16px; }
+
+/* cards */
+.hwh.hwh.hwh .gx-tw-card {
+  display: flex; flex-direction: column; margin: 0; padding: 24px 22px; border: 0; border-radius: 22px;
+  background: #fff; color: #13282f; user-select: none;
+  box-shadow: 0 2px 6px rgba(19, 40, 47, .05), 0 14px 34px rgba(19, 40, 47, .07);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-theme="night"] .hwh.hwh.hwh .gx-tw-card:not(.gx-tw-card--stat) { box-shadow: 0 2px 6px rgba(0, 0, 0, .25), 0 14px 34px rgba(0, 0, 0, .3); }
+.hwh.hwh.hwh .gx-tw-tag {
+  align-self: flex-start; display: inline-block; margin: 0 0 12px; padding: 4px 11px; border-radius: 999px;
+  background: #fce4ee; color: #d91b5c; font-size: 11px; font-weight: 600; letter-spacing: .06em; line-height: 1.5;
+}
+.hwh.hwh.hwh .gx-tw-tag--src { text-transform: uppercase; background: #eef3f5; color: #305868; }
+.hwh.hwh.hwh .gx-tw-heading { margin: 0 0 10px; padding: 0; color: #13282f; font-family: inherit; font-size: 1.3rem; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; }
+.hwh.hwh.hwh .gx-tw-text { margin: 0; color: rgba(19, 40, 47, .62); font-size: .84rem; line-height: 1.65; }
+.hwh.hwh.hwh .gx-tw-stars { margin: 0 0 10px; color: #f6a41f; font-size: .95rem; letter-spacing: .18em; line-height: 1; }
+.hwh.hwh.hwh .gx-tw-stars:last-child { margin-bottom: 0; }
+.hwh.hwh.hwh .gx-tw-text + .gx-tw-stars, .hwh.hwh.hwh .gx-tw-heading + .gx-tw-stars { margin-top: 14px; }
+.hwh.hwh.hwh .gx-tw-quote { margin: 0; color: rgba(19, 40, 47, .8); font-size: .9rem; line-height: 1.65; }
+.hwh.hwh.hwh .gx-tw-quote strong { color: #d91b5c; font-weight: 700; }
+.hwh.hwh.hwh .gx-tw-who { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.hwh.hwh.hwh .gx-tw-who__meta { display: flex; flex-direction: column; min-width: 0; }
+.hwh.hwh.hwh .gx-tw-who__meta strong { color: #13282f; font-size: .82rem; font-weight: 600; line-height: 1.3; }
+.hwh.hwh.hwh .gx-tw-who__meta em { color: rgba(19, 40, 47, .5); font-size: .72rem; font-style: normal; line-height: 1.35; }
+.hwh.hwh.hwh .gx-tw-ava {
+  flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+  color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .03em; background: #e6eef1;
+}
+.hwh.hwh.hwh .gx-tw-ava img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; max-width: none; }
+.hwh.hwh.hwh .gx-tw-ava--a { background: linear-gradient(145deg, #d91b5c, #ff7a59); }
+.hwh.hwh.hwh .gx-tw-ava--b { background: linear-gradient(145deg, #305868, #4a8197); }
+.hwh.hwh.hwh .gx-tw-link {
+  align-self: flex-start; margin-top: 14px; color: #d91b5c; font-size: .72rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; text-decoration: none; background: none;
+}
+.hwh.hwh.hwh .gx-tw-link:hover { color: #a70f41; }
+.hwh.hwh.hwh .gx-tw-mark { display: block; height: 34px; color: #d91b5c; font-family: Georgia, 'Times New Roman', serif; font-size: 64px; line-height: .9; }
+
+/* stat cards */
+.hwh.hwh.hwh .gx-tw-card--stat { --gx-tw-pill: #fce4ee; --gx-tw-pill-ink: #d91b5c; }
+.hwh.hwh.hwh .gx-tw-card--stat .gx-tw-kicker { margin: 0 0 14px; font-size: .66rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .75; color: inherit; }
+.hwh.hwh.hwh .gx-tw-card--stat .gx-tw-big { margin: 0 0 14px; font-family: inherit; font-size: 1.5rem; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; color: inherit; }
+.hwh.hwh.hwh .gx-tw-card--stat .gx-tw-pill {
+  align-self: flex-start; display: inline-block; padding: 6px 13px; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.2;
+  background: var(--gx-tw-pill); color: var(--gx-tw-pill-ink);
+}
+.hwh.hwh.hwh .gx-tw-card--stat .gx-tw-note { margin: 12px 0 0; font-size: .8rem; line-height: 1.6; opacity: .82; color: inherit; }
+.hwh.hwh.hwh .gx-tw-card--grad { color: #fff; --gx-tw-pill: #fff; --gx-tw-pill-ink: #b8164e; background: linear-gradient(145deg, #d91b5c 0%, #ff7a59 100%); }
+.hwh.hwh.hwh .gx-tw-card--plum { color: #ffe3ee; --gx-tw-pill: linear-gradient(90deg, #d91b5c, #ff7a59); --gx-tw-pill-ink: #fff; background: #1d3a46; }
+.hwh.hwh.hwh .gx-tw-card--pink { color: #fff; --gx-tw-pill: #fff; --gx-tw-pill-ink: #b8164e; background: #d91b5c; }
+.hwh.hwh.hwh .gx-tw-card--slate { color: #eef6f9; --gx-tw-pill: #ff8fab; --gx-tw-pill-ink: #1d3a46; background: linear-gradient(160deg, #305868 0%, #4a8197 100%); }
+
+/* responsive: 3 columns, then 2, then stacked (as in the reference) */
+@media (max-width: 1279px) {
+  .hwh.hwh.hwh .gx-tw__stage { grid-template-columns: minmax(280px, 5fr) 7fr; }
+  .hwh.hwh.hwh .gx-tw__wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hwh.hwh.hwh .gx-tw__col:nth-child(4) { display: none; }
+}
+@media (max-width: 1023px) {
+  .hwh.hwh.hwh .gx-tw__wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hwh.hwh.hwh .gx-tw__col:nth-child(3) { display: none; }
+}
+@media (max-width: 767px) {
+  .hwh.hwh.hwh .gx-tw__stage { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 72px; }
+  .hwh.hwh.hwh .gx-tw__intro { flex: 0 0 auto; text-align: center; padding-bottom: 22px; }
+  .hwh.hwh.hwh .gx-tw__lead { margin-left: auto; margin-right: auto; }
+  .hwh.hwh.hwh .gx-tw__rating { justify-content: center; flex-wrap: wrap; row-gap: 6px; text-align: center; }
+  .hwh.hwh.hwh .gx-tw__wall { flex: 1 1 auto; align-self: auto; gap: 12px; }
+  .hwh.hwh.hwh .gx-tw__set { gap: 12px; padding-bottom: 12px; }
+  .hwh.hwh.hwh .gx-tw-card { border-radius: 18px; padding: 18px 16px; }
+}
 
 /* ---------------------------------------------------------------- gentle float-up reveals (theme.js) */
 .ob-reveal {
   opacity: 0;
   transform: translate3d(0, 16px, 0);
-  transition: opacity 1.1s var(--ag-ease), transform 1.1s var(--ag-ease);
+  transition: opacity 1.1s var(--gx-ease), transform 1.1s var(--gx-ease);
   transition-delay: var(--ob-delay, 0s);
 }
 .ob-reveal.ob-in { opacity: 1; transform: none; }
@@ -213,5 +484,7 @@ input:not([type="submit"]):not([type="button"]):focus, select:focus, textarea:fo
   .hwh.hwh.hwh .hwh-pos-media img[src*="/infinite.png"],
   .elementor-widget-icon-box .elementor-icon,
   .elementor-widget-icon .elementor-icon { animation: none; }
+  html.gx-switching, html.gx-switching *, html.gx-switching *::before, html.gx-switching *::after { transition: none !important; }
+  #hwnav .gx-mode svg { transition: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }

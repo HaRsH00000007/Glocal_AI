@@ -88,3 +88,16 @@ real submissions.
 - Analytics, ad pixels, chat widgets, reCAPTCHA and marketing pop-ups are removed.
 - Blog filtering and pagination run in the browser instead of through WordPress AJAX.
 - Site search and other server-side features are not available in a static build.
+
+## Glocal AI theme (Day / Night)
+
+This branch (`glocal-ai`) rebrands the build as **Glocal AI** in Glocal RPO's palette
+(magenta `#D91B5C`, slate teal `#305868`, crimson `#A70F41`, blush `#FF8FAB`).
+
+- `scripts/theme/recolor.mjs` maps every colour twice (Day = light, Night = dark) and writes
+  the pairs to `dist/styles/glocal-palette.css` as `--gxN` custom properties.
+- `<html data-theme="day|night">` picks the palette. An inline script in `src/layouts/base.html`
+  sets it before first paint (saved choice, else the OS preference). The header toggle in
+  `src/scripts/theme.js` switches it and saves it to `localStorage` (`glocal-theme`).
+- `scripts/theme/glocal-logo.mjs` generates the wordmark, favicons and same-size replacements
+  for the HatchWorks logos (`src/assets/glocal/`, `src/public/`). Re-run it after editing the logo.
