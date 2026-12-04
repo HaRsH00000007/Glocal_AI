@@ -819,6 +819,9 @@ window._googlesitekit.contentEvents = {"postID":15878,"isReadableSinglePost":fal
     var track = deck.querySelector('.gx-deck-track');
     var cards = Array.prototype.slice.call(deck.querySelectorAll('.gx-deck-card'));
     var countEl = deck.querySelector('.gx-deck-count');
+    var bigN = deck.querySelector('.gx-deck-big-n');
+    var bigLabel = deck.querySelector('.gx-deck-big-label');
+    var navItems = Array.prototype.slice.call(deck.querySelectorAll('[data-deck-go]'));
     var N = cards.length; if(!track || N < 2) return;
     var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     function reduced(){ return !!(mqReduce && mqReduce.matches); }
@@ -875,7 +878,25 @@ window._googlesitekit.contentEvents = {"postID":15878,"isReadableSinglePost":fal
         card.tabIndex = k === ci ? 0 : -1;
       });
       if(countEl) countEl.textContent = pad(ci) + ' / ' + (N < 10 ? '0' : '') + N;
+      if(bigN){ bigN.textContent = pad(ci); bigN.classList.remove('is-swap'); void bigN.offsetWidth; bigN.classList.add('is-swap'); }
+      if(bigLabel){ var tl = c.querySelector('.gx-deck-title'); if(tl) bigLabel.textContent = tl.textContent; }
+      navItems.forEach(function(b, k){
+        var on = k === ci;
+        b.classList.toggle('is-on', on);
+        if(on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
     }
+
+    /* index list: jump the page to the scroll point where that card sits in front */
+    navItems.forEach(function(b){
+      b.addEventListener('click', function(){
+        var i = clamp(parseInt(b.getAttribute('data-deck-go'), 10) || 0, 0, N - 1);
+        var span = track.offsetHeight - window.innerHeight;
+        var p = 0.04 + (i / STEPS) * 0.92 + (i < STEPS ? 0.002 : 0.04);
+        var top = window.pageYOffset + track.getBoundingClientRect().top + clamp(p, 0, 1) * span;
+        window.scrollTo({ top: Math.round(top), behavior: reduced() ? 'auto' : 'smooth' });
+      });
+    });
 
     function measure(){
       W = cards[0].offsetWidth || W; H = cards[0].offsetHeight || H;

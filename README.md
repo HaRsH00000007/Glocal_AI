@@ -1,21 +1,26 @@
-# HatchWorks replica (static)
+# Glocal AI site (static build)
 
-A static, dependency-light replica of https://hatchworks.com/ built for local study and
-reference. It mirrors the site's pages, styles, images and interactions, with no WordPress,
-Elementor or tracking scripts at runtime.
+A static, dependency-light site for **Glocal AI**, built from a replica of https://hatchworks.com/
+and rebranded in Glocal RPO's palette with Day / Night themes. It has the original site's pages,
+styles, images and interactions, with no WordPress, Elementor or tracking scripts at runtime.
 
-> The content, branding and assets belong to HatchWorks. Keep this build local or on a
-> private preview; do not publish it as a public site.
+> The original content, layout and assets come from HatchWorks and belong to them. Keep this
+> build local or on a private preview; do not publish it as a public site.
 
 ## Run it
 
+Requires Node.js 18 or newer.
+
 ```bash
+git clone https://github.com/HaRsH00000007/Glocal_AI.git
+cd Glocal_AI
 npm install
 npm run build     # src/ -> dist/
 npm run serve     # http://localhost:4321
 ```
 
-`npm run dev` does both.
+`npm run dev` does both. After editing anything in `src/`, run `npm run build` again and
+refresh the browser. `dist/` is generated and not committed.
 
 ## How it is organised
 
@@ -101,3 +106,22 @@ This branch (`glocal-ai`) rebrands the build as **Glocal AI** in Glocal RPO's pa
   `src/scripts/theme.js` switches it and saves it to `localStorage` (`glocal-theme`).
 - `scripts/theme/glocal-logo.mjs` generates the wordmark, favicons and same-size replacements
   for the HatchWorks logos (`src/assets/glocal/`, `src/public/`). Re-run it after editing the logo.
+
+## Home page: What We Deliver
+
+The "What We Deliver" section on the home page is a scroll-driven card stack. The stage stays
+pinned while the page scrolls, and each stretch of scroll drops the front card and brings the
+next one forward. On screens 1100px and wider, two side columns fill the space beside the stage:
+
+- **Left:** intro copy, a large live counter (`01 / 06`) with the current service name, and a
+  "Talk to an expert" link to `/company/contact/`.
+- **Right:** a numbered index of the six services. The current one is highlighted, and clicking
+  an entry scrolls the page to the point where that card is in front.
+
+Below 1100px the side columns are hidden and the stage shows on its own. Without JavaScript the
+cards fall back to a plain horizontal row.
+
+- Markup: `src/pages/home/index.html` (`[data-gx-deck]`)
+- Styles: `src/styles/theme.css` (`.gx-deck-*`, kept outside the page CSS so the build recolour
+  leaves the Glocal values untouched)
+- Behaviour: `src/pages/home/script.js` (`initDeck`)

@@ -642,7 +642,48 @@ html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --dk-chip-bg: rgba(2
 }
 .hwh.hwh.hwh .gx-deck-coin-rim { background: var(--dk-coin-rim); }
 
+/* ---- side columns: intro + live counter on the left, service index on the right.
+   They fill the space beside the stage on wide screens and drop away below 1100px. */
+.hwh.hwh.hwh .gx-deck-layout { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr); gap: clamp(28px, 3vw, 52px); align-items: center; }
+.hwh.hwh.hwh .gx-deck-layout .gx-deck-stage { width: 100%; }
+.hwh.hwh.hwh .gx-deck-side { min-width: 0; }
+.hwh.hwh.hwh .gx-deck-intro { display: flex; flex-direction: column; align-items: flex-start; }
+.hwh.hwh.hwh .gx-deck-kicker { font-family: var(--fd, inherit); font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--dk-accent); }
+.hwh.hwh.hwh .gx-deck-lede { margin: 14px 0 0; max-width: 30ch; font-size: 1.05rem; line-height: 1.55; color: var(--dk-li-sub); }
+.hwh.hwh.hwh .gx-deck-big { display: flex; align-items: baseline; gap: 10px; margin-top: 36px; font-family: var(--fd, inherit); line-height: .9; }
+.hwh.hwh.hwh .gx-deck-big-n { font-size: clamp(4.5rem, 7vw, 7rem); font-weight: 700; letter-spacing: -0.05em; color: var(--dk-li); }
+.hwh.hwh.hwh .gx-deck-big-of { font-size: 1rem; font-weight: 600; letter-spacing: .06em; color: var(--dk-li-num); }
+.hwh.hwh.hwh .gx-deck-big-n.is-swap { animation: gx-dk-num .55s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes gx-dk-num { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.hwh.hwh.hwh .gx-deck-big-label { margin-top: 12px; font-weight: 700; font-size: 1.05rem; color: var(--dk-li); }
+.hwh.hwh.hwh .gx-deck-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; padding: 12px 18px; border-radius: 10px;
+  font-weight: 700; font-size: .92rem; color: var(--dk-li) !important; text-decoration: none !important; box-shadow: inset 0 0 0 1px var(--dk-li-line); transition: box-shadow .3s ease, gap .3s ease; }
+.hwh.hwh.hwh .gx-deck-cta:hover { gap: 12px; box-shadow: inset 0 0 0 1px var(--dk-accent); }
+.hwh.hwh.hwh .gx-deck-cta i { color: var(--dk-accent); }
+
+.hwh.hwh.hwh .gx-deck-index ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hwh.hwh.hwh .gx-deck-li { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 16px; padding: 13px 16px; border-radius: 14px; cursor: pointer;
+  box-shadow: inset 0 0 0 1px transparent; transition: background .35s ease, box-shadow .35s ease; }
+/* site-wide button hover/focus styles paint buttons magenta; keep these list rows neutral */
+.hwh.hwh.hwh .gx-deck-li, .hwh.hwh.hwh .gx-deck-li:hover, .hwh.hwh.hwh .gx-deck-li:focus, .hwh.hwh.hwh .gx-deck-li:active { background: transparent !important; color: inherit !important; border: 0 !important; }
+.hwh.hwh.hwh .gx-deck-li:hover, .hwh.hwh.hwh .gx-deck-li.is-on, .hwh.hwh.hwh .gx-deck-li.is-on:hover, .hwh.hwh.hwh .gx-deck-li.is-on:focus { background: var(--dk-li-on) !important; }
+.hwh.hwh.hwh .gx-deck-li:focus-visible { outline: 2px solid var(--dk-accent); outline-offset: 2px; }
+.hwh.hwh.hwh .gx-deck-li-n { flex: none; font-family: var(--fd, inherit); font-size: .78rem; font-weight: 700; letter-spacing: .08em; color: var(--dk-li-num); transition: color .35s ease; }
+.hwh.hwh.hwh .gx-deck-li-t { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: .98rem; line-height: 1.25; color: var(--dk-li-sub); transition: color .35s ease; }
+.hwh.hwh.hwh .gx-deck-li-t small { font-weight: 500; font-size: .8rem; color: var(--dk-li-num); }
+.hwh.hwh.hwh .gx-deck-li.is-on { box-shadow: inset 0 0 0 1px var(--dk-li-on-line), inset 3px 0 0 var(--dk-accent); }
+.hwh.hwh.hwh .gx-deck-li.is-on .gx-deck-li-n { color: var(--dk-accent); }
+.hwh.hwh.hwh .gx-deck-li.is-on .gx-deck-li-t { color: var(--dk-li); }
+/* with the side columns showing, the stage footer no longer needs its own counter */
+.hwh.hwh.hwh .gx-deck.is-ready .gx-deck-foot .gx-deck-count { visibility: hidden; }
+
 /* ---- reduced motion & small screens */
+@media (max-width: 1100px) {
+  .hwh.hwh.hwh .gx-deck-layout { display: block; }
+  .hwh.hwh.hwh .gx-deck-layout .gx-deck-stage { width: min(780px, 100%); }
+  .hwh.hwh.hwh .gx-deck-side { display: none; }
+  .hwh.hwh.hwh .gx-deck.is-ready .gx-deck-foot .gx-deck-count { visibility: visible; }
+}
 @media (max-width: 1020px) {
   .hwh.hwh.hwh .gx-deck-stage { min-height: 480px; }
 }
@@ -660,6 +701,8 @@ html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --dk-chip-bg: rgba(2
 .hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-card { position: relative; left: auto; top: auto; margin: 0; flex: 0 0 300px; }
 .hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-foot { display: none; }
 .hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-prog { display: none; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-layout { display: block; }
+.hwh.hwh.hwh .gx-deck:not(.is-ready) .gx-deck-side { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .hwh.hwh.hwh .gx-deck-card, .hwh.hwh.hwh .gx-deck-card *, .hwh.hwh.hwh .gx-deck-hint i { animation: none !important; transition: none !important; }
