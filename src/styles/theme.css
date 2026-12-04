@@ -707,3 +707,67 @@ html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --dk-chip-bg: rgba(2
 @media (prefers-reduced-motion: reduce) {
   .hwh.hwh.hwh .gx-deck-card, .hwh.hwh.hwh .gx-deck-card *, .hwh.hwh.hwh .gx-deck-hint i { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================================================
+ * Footer tidy-up (overrides components/footer/style.css, which the importer
+ * regenerates). At desktop widths:
+ *  - the five link columns size to their content and spread evenly, so no
+ *    link wraps; every row shares one rhythm (Industries icons included);
+ *  - "Get in touch" becomes a full-width contact strip under the columns;
+ *  - partnerships and the recognition ticker each get their own row;
+ *  - office locations line up left with a label, like the rows above.
+ * ========================================================================== */
+@media (min-width: 1181px) {
+  .hwf.hwf.hwf .hwf-cols { grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 0 32px; padding: 44px 0 0; }
+  .hwf.hwf.hwf .hwf-col { min-width: 150px; }
+  .hwf.hwf.hwf .hwf-col-list a, .hwf.hwf.hwf .hwf-manifesto { white-space: nowrap; }
+
+  .hwf.hwf.hwf .hwf-col--touch {
+    grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 14px 28px;
+    margin-top: 40px; padding: 22px 0; border-top: 1px solid var(--hair);
+  }
+  .hwf.hwf.hwf .hwf-col--touch .hwf-col-h { margin: 0; padding: 0; }
+  .hwf.hwf.hwf .hwf-col--touch .hwf-col-h::after { display: none; }
+  .hwf.hwf.hwf .hwf-col--touch .hwf-touch-link { margin: 0; }
+  .hwf.hwf.hwf .hwf-col--touch .hwf-hiring { margin: 0; }
+  .hwf.hwf.hwf .hwf-col--touch .hwf-social { margin: 0 0 0 auto; }
+}
+
+/* one row rhythm for every column: 15px text on a 21px line, 12px apart */
+.hwf.hwf.hwf .hwf-col-h { margin-bottom: 18px; }
+.hwf.hwf.hwf .hwf-col-list { gap: 12px; }
+.hwf.hwf.hwf .hwf-col-list a { line-height: 21px; }
+.hwf.hwf.hwf .hwf-col-list li { display: flex; line-height: 21px; }
+.hwf.hwf.hwf .hwf-col-list--ind a { gap: 9px; }
+.hwf.hwf.hwf .hwf-col-list--ind a::after { left: 27px; width: calc(100% - 27px); }
+.hwf.hwf.hwf .hwf-ind-ic { width: 18px; height: 18px; }
+/* "Read the manifesto" style links: arrow sits right after the text */
+.hwf.hwf.hwf .hwf-manifesto { width: fit-content !important; max-width: 100%; justify-content: flex-start !important; margin-top: 18px; gap: 6px; font-weight: 600; }
+
+/* partnerships row, then the recognition ticker on a full-width row of its own */
+.hwf.hwf.hwf .hwf-trust { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 16px; padding: 22px 0; }
+.hwf.hwf.hwf .hwf-trust-g { gap: 10px 20px; }
+.hwf.hwf.hwf .hwf-trust-g--tick { flex: 0 0 auto; justify-content: flex-start; }
+.hwf.hwf.hwf .hwf-trust-h { min-width: 118px; }
+.hwf.hwf.hwf .hwf-tick { max-width: none; flex: 1 1 auto; }
+
+/* locations: left-aligned, labelled like the trust rows */
+.hwf.hwf.hwf .hwf-locs { border-bottom: 0; }
+.hwf.hwf.hwf .hwf-locs-list { justify-content: flex-start; gap: 10px 28px; }
+.hwf.hwf.hwf .hwf-locs-list::before {
+  content: "Offices"; min-width: 118px; margin-right: -8px; font-family: var(--fd); font-size: 11px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--t4);
+}
+.hwf.hwf.hwf .hwf-locs-list span { font-size: 14px; color: var(--t3); }
+.hwf.hwf.hwf .hwf-locs-list span:not(:last-child)::after { right: -14px; }
+
+/* bottom bar: one line, aligned, a hairline above it */
+.hwf.hwf.hwf .hwf-bottom { padding: 18px 0 0; border-top: 1px solid var(--hair); }
+.hwf.hwf.hwf .hwf-soc2 img { height: 34px; }
+.hwf.hwf.hwf .hwf-legal li { font-size: 13px; }
+
+@media (max-width: 680px) {
+  .hwf.hwf.hwf .hwf-trust-h, .hwf.hwf.hwf .hwf-locs-list::before { min-width: 0; }
+  .hwf.hwf.hwf .hwf-locs-list { justify-content: center; }
+  .hwf.hwf.hwf .hwf-locs-list::before { flex: 1 1 100%; margin: 0; text-align: center; }
+}
