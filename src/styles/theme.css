@@ -771,3 +771,136 @@ html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --dk-chip-bg: rgba(2
   .hwf.hwf.hwf .hwf-locs-list { justify-content: center; }
   .hwf.hwf.hwf .hwf-locs-list::before { flex: 1 1 100%; margin: 0; text-align: center; }
 }
+
+/* ==========================================================================
+ * Hero headline: playful letter swaps (script: pages/home/script.js).
+ * Each letter is a .gx-hl-c holding the real glyph (.gx-hl-g) and, once it
+ * has been swapped at least once, a stand-in (.gx-hl-a) laid over it. The
+ * glyph keeps its space, so the headline never reflows.
+ * ========================================================================== */
+/* line-height 1.04 (was .9) keeps the "p" of Hype clear of the "l" of Results */
+.hwh.hwh.hwh .hwh-hero-h1 { font-kerning: none; line-height: 1.04; --gx-hl-accent: #d91b5c; }
+html[data-theme="night"] .hwh.hwh.hwh .hwh-hero-h1 { --gx-hl-accent: #f0457f; }
+/* word masks: open at the top so raised arms show during the intro, closed at the bottom until the words land */
+.hwh.hwh.hwh .hwh-hero-h1 .hwh-w { overflow: visible; clip-path: inset(-.5em -.4em 0 -.4em); }
+.hwh.hwh.hwh .hwh-hero-h1.gx-hl-live .hwh-w { clip-path: none; }
+.hwh.hwh.hwh .gx-hl-c { position: relative; display: inline-block; line-height: .9; }
+.hwh.hwh.hwh .gx-hl-g { display: inline-block; transition: opacity .28s ease, transform .45s cubic-bezier(.5, 0, .2, 1); }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-g { opacity: 0; transform: scale(.55) rotate(-10deg); }
+.hwh.hwh.hwh .gx-hl-a {
+  position: absolute; left: 50%; top: 0; z-index: 2; pointer-events: none; opacity: 0;
+  transform: translateX(-50%) scale(.3) rotate(14deg); transform-origin: 50% 70%;
+  transition: opacity .2s ease, transform .4s cubic-bezier(.5, 0, .2, 1);
+}
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-a { opacity: 1; transform: translateX(-50%); transition: opacity .2s ease, transform .6s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* characters: 110 x 140 box, body sits on the baseline and reaches cap height, legs hang below */
+.hwh.hwh.hwh .gx-hl-critter { display: block; width: .98em; height: 1.25em; margin-top: -.09em; overflow: visible; }
+.hwh.hwh.hwh .gx-hl-critter .gx-hl-shape { fill: var(--gx-hl-accent); stroke: var(--gx-hl-accent); }
+.hwh.hwh.hwh .gx-hl-critter .gx-hl-face { fill: #2a0d1a; stroke: #2a0d1a; }
+.hwh.hwh.hwh .gx-hl-critter--round .gx-hl-shape { fill: var(--gx-hl-accent); stroke: none; }
+.hwh.hwh.hwh .gx-hl-critter--round .gx-hl-face { fill: #2a0d1a; stroke: none; }
+.hwh.hwh.hwh .gx-hl-critter path, .hwh.hwh.hwh .gx-hl-critter g, .hwh.hwh.hwh .gx-hl-critter circle { transform-box: fill-box; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-body { animation: gx-hl-bob 1.1s ease-in-out infinite; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-arm--l { transform-origin: 100% 100%; animation: gx-hl-wave 0.7s ease-in-out infinite alternate; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-arm--r { transform-origin: 0 100%; animation: gx-hl-wave 0.7s ease-in-out infinite alternate-reverse; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-leg--l { transform-origin: 100% 0; animation: gx-hl-step 0.55s ease-in-out infinite alternate; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-leg--r { transform-origin: 0 0; animation: gx-hl-step 0.55s ease-in-out infinite alternate-reverse; }
+.hwh.hwh.hwh .gx-hl-c.is-alt .gx-hl-eye { transform-origin: 50% 50%; animation: gx-hl-blink 2.4s ease-in-out infinite; }
+@keyframes gx-hl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes gx-hl-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes gx-hl-step { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes gx-hl-blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
+
+/* ==========================================================================
+ * What We Deliver: one animated widget per card (inline SVG in the card hero).
+ * Drawn with currentColor and the card's --acc, so they follow all three card
+ * treatments in Day and Night. Only the front card's widget runs. The resting
+ * (un-animated) state of every part is its finished look, so reduced motion
+ * and no-JS both show a complete static picture.
+ * ========================================================================== */
+.hwh.hwh.hwh .gx-deck-card { --wd-on: #13282f; --wd-pad: #1d3a46; }
+.hwh.hwh.hwh .gx-deck-card--glow { --wd-on: #a70f41; --wd-pad: #c41a55; }
+.hwh.hwh.hwh .gx-deck-card--lite { --wd-on: #ffffff; --wd-pad: #ffffff; }
+html[data-theme="night"] .hwh.hwh.hwh .gx-deck-card--lite { --wd-on: #20282d; --wd-pad: #232c33; }
+.hwh.hwh.hwh .gx-deck-hero--wd { margin: 4px -8px 6px; }
+.hwh.hwh.hwh .gx-wd { display: block; width: 100%; height: 100%; max-height: 190px; overflow: visible; }
+.hwh.hwh.hwh .gx-wd * { transform-box: fill-box; transform-origin: 50% 50%; }
+.hwh.hwh.hwh .gx-deck.is-ready .gx-deck-card:not(.is-front) .gx-wd * { animation-play-state: paused !important; }
+
+/* 01 graph: pulses run from each source into the hub */
+.hwh.hwh.hwh .gx-wd-flow path { stroke-dasharray: 12 100; stroke-dashoffset: 12; animation: gx-wd-run 2.6s linear infinite; }
+@keyframes gx-wd-run { to { stroke-dashoffset: -100; } }
+.hwh.hwh.hwh .gx-wd-node { animation: gx-wd-node 2.6s ease-in-out infinite; }
+@keyframes gx-wd-node { 0%, 18%, 100% { transform: scale(1); } 8% { transform: scale(1.45); } }
+.hwh.hwh.hwh .gx-wd-ring { animation: gx-wd-spin 9s linear infinite; }
+@keyframes gx-wd-spin { to { transform: rotate(360deg); } }
+.hwh.hwh.hwh .gx-wd-core { animation: gx-wd-beat 1.3s ease-in-out infinite; }
+@keyframes gx-wd-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+
+/* 02 app: the prompt types, the answer writes itself, then it clears */
+.hwh.hwh.hwh .gx-wd-grow { transform-origin: 0 50%; animation: gx-wd-grow 4.6s cubic-bezier(.3, .7, .2, 1) infinite backwards; }
+@keyframes gx-wd-grow { 0% { transform: scaleX(0); opacity: 1; } 16%, 74% { transform: scaleX(1); opacity: 1; } 84%, 100% { transform: scaleX(1); opacity: 0; } }
+.hwh.hwh.hwh .gx-wd-send { animation: gx-wd-send 4.6s ease-in-out infinite; }
+@keyframes gx-wd-send { 0%, 16%, 30%, 100% { transform: scale(1); } 22% { transform: scale(1.3); } }
+.hwh.hwh.hwh .gx-wd-spark { animation: gx-wd-twinkle 1.8s ease-in-out infinite; }
+.hwh.hwh.hwh .gx-wd-spark--b { animation-duration: 2.6s; animation-delay: -.9s; }
+@keyframes gx-wd-twinkle { 0%, 100% { transform: scale(.55) rotate(0deg); opacity: .5; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+
+/* 03 pipeline: progress runs left to right and ticks each step */
+.hwh.hwh.hwh .gx-wd-prog { stroke-dasharray: 100; animation: gx-wd-prog 5.2s linear infinite; }
+@keyframes gx-wd-prog { 0%, 4% { stroke-dashoffset: 100; opacity: 1; } 72%, 90% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.hwh.hwh.hwh .gx-wd-agent { animation: gx-wd-agent 5.2s linear infinite; }
+@keyframes gx-wd-agent { 0%, 4% { transform: translateX(0); opacity: 1; } 72% { transform: translateX(228px); opacity: 1; } 76%, 100% { transform: translateX(228px); opacity: 0; } }
+.hwh.hwh.hwh .gx-wd-step { animation: 5.2s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+.hwh.hwh.hwh .gx-wd-step--1 { animation-name: gx-wd-s1; }
+.hwh.hwh.hwh .gx-wd-step--2 { animation-name: gx-wd-s2; }
+.hwh.hwh.hwh .gx-wd-step--3 { animation-name: gx-wd-s3; }
+.hwh.hwh.hwh .gx-wd-step--4 { animation-name: gx-wd-s4; }
+@keyframes gx-wd-s1 { 0%, 3% { transform: scale(.3); opacity: 0; } 9%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes gx-wd-s2 { 0%, 25% { transform: scale(.3); opacity: 0; } 31%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes gx-wd-s3 { 0%, 48% { transform: scale(.3); opacity: 0; } 54%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+@keyframes gx-wd-s4 { 0%, 70% { transform: scale(.3); opacity: 0; } 76%, 92% { transform: scale(1); opacity: 1; } 98%, 100% { transform: scale(1); opacity: 0; } }
+
+/* 04 data: scattered blocks straighten out and flow into the store, which fills up */
+.hwh.hwh.hwh .gx-wd-bit { animation: gx-wd-bit 3s cubic-bezier(.5, 0, .7, .4) infinite; }
+@keyframes gx-wd-bit {
+  0% { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(1); opacity: 0; }
+  14%, 30% { transform: translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(1); opacity: 1; }
+  52% { transform: translate(52px, 0) rotate(0deg) scale(1); opacity: 1; }
+  88% { transform: translate(140px, 0) rotate(0deg) scale(.7); opacity: 1; }
+  100% { transform: translate(158px, 0) rotate(0deg) scale(.2); opacity: 0; }
+}
+.hwh.hwh.hwh .gx-wd-dash { animation: gx-wd-dash 1s linear infinite; }
+@keyframes gx-wd-dash { to { stroke-dashoffset: -18; } }
+.hwh.hwh.hwh .gx-wd-fill { opacity: .85; animation: gx-wd-fill 4.4s ease-in-out infinite backwards; }
+@keyframes gx-wd-fill { 0% { opacity: 0; } 16%, 66% { opacity: .85; } 80%, 100% { opacity: 0; } }
+
+/* 05 tuning: three dials search, the loss curve comes down */
+.hwh.hwh.hwh .gx-wd-knob { animation: 2.4s ease-in-out infinite alternate; }
+.hwh.hwh.hwh .gx-wd-lvl { transform-origin: 0 50%; animation: 2.4s ease-in-out infinite alternate; }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k1 { animation-name: gx-wd-k1; } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k1 { animation-name: gx-wd-l1; }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k2 { animation-name: gx-wd-k2; animation-duration: 3.3s; } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k2 { animation-name: gx-wd-l2; animation-duration: 3.3s; }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k3 { animation-name: gx-wd-k3; animation-duration: 2.8s; } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k3 { animation-name: gx-wd-l3; animation-duration: 2.8s; }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k1 { transform: translateX(78px); } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k1 { transform: scaleX(.75); }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k2 { transform: translateX(42px); } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k2 { transform: scaleX(.4); }
+.hwh.hwh.hwh .gx-wd-knob.gx-wd-k3 { transform: translateX(62px); } .hwh.hwh.hwh .gx-wd-lvl.gx-wd-k3 { transform: scaleX(.6); }
+@keyframes gx-wd-k1 { from { transform: translateX(26px); } to { transform: translateX(88px); } }
+@keyframes gx-wd-l1 { from { transform: scaleX(.25); } to { transform: scaleX(.846); } }
+@keyframes gx-wd-k2 { from { transform: translateX(94px); } to { transform: translateX(20px); } }
+@keyframes gx-wd-l2 { from { transform: scaleX(.904); } to { transform: scaleX(.192); } }
+@keyframes gx-wd-k3 { from { transform: translateX(36px); } to { transform: translateX(72px); } }
+@keyframes gx-wd-l3 { from { transform: scaleX(.346); } to { transform: scaleX(.692); } }
+.hwh.hwh.hwh .gx-wd-draw { stroke-dasharray: 100; animation: gx-wd-draw 4.4s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes gx-wd-draw { 0%, 5% { stroke-dashoffset: 100; opacity: 1; } 55%, 86% { stroke-dashoffset: 0; opacity: 1; } 95%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.hwh.hwh.hwh .gx-wd-end { animation: gx-wd-end 4.4s cubic-bezier(.34, 1.56, .64, 1) infinite; }
+@keyframes gx-wd-end { 0%, 52% { transform: scale(0); opacity: 1; } 60%, 86% { transform: scale(1); opacity: 1; } 95%, 100% { transform: scale(1); opacity: 0; } }
+
+/* 06 chart: bars grow, the trend line draws over them, the metric chip floats */
+.hwh.hwh.hwh .gx-wd-bar { transform-origin: 50% 100%; animation: gx-wd-bar 4.8s cubic-bezier(.3, 1.3, .5, 1) infinite backwards; }
+@keyframes gx-wd-bar { 0% { transform: scaleY(0); } 14%, 84% { transform: scaleY(1); } 96%, 100% { transform: scaleY(0); } }
+.hwh.hwh.hwh .gx-wd-draw--late { animation-name: gx-wd-draw-late; animation-duration: 4.8s; }
+@keyframes gx-wd-draw-late { 0%, 22% { stroke-dashoffset: 100; opacity: 1; } 55%, 82% { stroke-dashoffset: 0; opacity: 1; } 90%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.hwh.hwh.hwh .gx-wd-end--late { animation-duration: 4.8s; }
+.hwh.hwh.hwh .gx-wd-chip { animation: gx-wd-chip 2.6s ease-in-out infinite; }
+@keyframes gx-wd-chip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }

@@ -972,3 +972,111 @@ window._googlesitekit.contentEvents = {"postID":15878,"isReadableSinglePost":fal
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDeck);
   else initDeck();
 })();
+
+/* ---------- Hero headline: playful letter swaps ----------
+   Both characters arrive with the headline as the page loads, then take turns swapping into
+   a character and back: the "A" becomes a hexagon character and each "o" a
+   round face on legs. Every other letter keeps its normal font. Hovering one
+   of those letters swaps it too. Paused while the hero is off screen or the
+   tab is hidden; skipped entirely under reduced motion. */
+(function(){
+  var HEX = '<svg class="gx-hl-critter" viewBox="0 0 110 140" aria-hidden="true">' +
+    '<g class="gx-hl-limbs" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path class="gx-hl-arm gx-hl-arm--l" d="M22 48 C12 40 8 28 9 14 M9 14 l-6 -4 M9 14 l0 -8 M9 14 l6 -5"/>' +
+      '<path class="gx-hl-arm gx-hl-arm--r" d="M88 48 C98 40 102 28 101 14 M101 14 l6 -4 M101 14 l0 -8 M101 14 l-6 -5"/>' +
+      '<path class="gx-hl-leg gx-hl-leg--l" d="M44 100 L41 131 L32 134"/>' +
+      '<path class="gx-hl-leg gx-hl-leg--r" d="M66 100 L69 131 L78 134"/>' +
+    '</g>' +
+    '<g class="gx-hl-body">' +
+      '<path class="gx-hl-shape" d="M55 24 L90 44 L90 84 L55 104 L20 84 L20 44 Z" stroke-width="7" stroke-linejoin="round"/>' +
+      '<g class="gx-hl-face"><circle class="gx-hl-eye" cx="44" cy="58" r="4.4"/><circle class="gx-hl-eye" cx="66" cy="58" r="4.4"/>' +
+      '<path d="M42 70 Q55 85 68 70" fill="none" stroke-width="5" stroke-linecap="round"/></g>' +
+    '</g></svg>';
+  var ROUND = '<svg class="gx-hl-critter gx-hl-critter--round" viewBox="0 0 110 140" aria-hidden="true">' +
+    '<g class="gx-hl-limbs" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path class="gx-hl-leg gx-hl-leg--l" d="M46 100 L44 131 L35 134"/>' +
+      '<path class="gx-hl-leg gx-hl-leg--r" d="M64 100 L67 131 L76 134"/>' +
+    '</g>' +
+    '<g class="gx-hl-body">' +
+      '<circle class="gx-hl-shape" cx="55" cy="67" r="37"/>' +
+      '<g class="gx-hl-face"><circle class="gx-hl-eye" cx="45" cy="59" r="4.2"/><circle class="gx-hl-eye" cx="65" cy="57" r="4.2"/>' +
+      '<ellipse cx="56" cy="76" rx="5" ry="6.6"/></g>' +
+    '</g></svg>';
+
+  function init(){
+    var h1 = document.querySelector('.hwh-hero-h1');
+    if(!h1 || h1.dataset.gxPlay) return;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if(mq && mq.matches) return;
+    h1.dataset.gxPlay = '1';
+
+    /* split each word into letters; the heading keeps its text for assistive tech */
+    h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
+    var letters = [];
+    Array.prototype.forEach.call(h1.querySelectorAll('.hwh-w > span'), function(word){
+      var text = word.textContent;
+      word.textContent = '';
+      word.setAttribute('aria-hidden', 'true');
+      for(var i = 0; i < text.length; i++){
+        var ch = text.charAt(i);
+        var c = document.createElement('span'); c.className = 'gx-hl-c';
+        var g = document.createElement('span'); g.className = 'gx-hl-g'; g.textContent = ch;
+        c.appendChild(g); word.appendChild(c);
+        var kind = ch === 'A' ? 'hex' : ch === 'o' ? 'round' : '';
+        letters.push({ el: c, ch: ch, kind: kind, on: false, timer: 0, alt: null });
+      }
+    });
+    var pool = letters.filter(function(l){ return l.kind; });
+
+    function build(l){
+      var a = document.createElement('span');
+      a.className = 'gx-hl-a gx-hl-a--' + l.kind;
+      a.innerHTML = l.kind === 'hex' ? HEX : ROUND;
+      l.el.appendChild(a);
+      l.alt = a;
+      void a.offsetWidth;                            /* so the first swap transitions in */
+    }
+    function swap(l, ms){
+      if(l.on) return;
+      if(!l.alt) build(l);
+      l.on = true;
+      l.el.classList.add('is-alt');
+      l.timer = setTimeout(function(){ l.on = false; l.el.classList.remove('is-alt'); }, ms);
+    }
+
+    var live = false, visible = true, loop = 0;
+    function tick(){
+      loop = setTimeout(tick, 1400 + Math.random() * 1400);
+      if(!visible || document.hidden) return;
+      var idle = pool.filter(function(l){ return !l.on; });
+      if(!idle.length) return;
+      /* usually one character at a time, now and then both together */
+      var n = Math.random() < 0.3 ? 2 : 1;
+      for(var k = 0; k < n && idle.length; k++){
+        swap(idle.splice(Math.floor(Math.random() * idle.length), 1)[0], 2200 + Math.random() * 1400);
+      }
+    }
+    function start(){
+      if(live) return;
+      live = true;
+      /* both characters ride in with the words, then the loop takes over */
+      pool.forEach(function(l, i){ swap(l, 2800 + i * 700); });
+      /* once the words have landed, drop the word masks so legs can hang below the line */
+      setTimeout(function(){ h1.classList.add('gx-hl-live'); }, 1500);
+      loop = setTimeout(tick, 2400);
+    }
+    pool.forEach(function(l){
+      l.el.addEventListener('mouseenter', function(){ if(live) swap(l, 1800); });
+    });
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }, { threshold: 0.1 }).observe(h1);
+    }
+    if(mq && mq.addEventListener) mq.addEventListener('change', function(){
+      if(mq.matches){ clearTimeout(loop); live = false; letters.forEach(function(l){ clearTimeout(l.timer); l.on = false; l.el.classList.remove('is-alt'); }); }
+      else start();
+    });
+    start();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
